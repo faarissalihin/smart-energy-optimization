@@ -1,7 +1,7 @@
 # Project Status
 
 **Last updated:** 2026-12-24  
-**Current phase:** Phase 03 — Logical/Reference Architecture accepted (2026-12-24); Phase 04 awaiting approval  
+**Current phase:** Phase 04 — Conceptual Building Illustration (Pending Review; Phase 05 not started)  
 **Assessment document:** `docs/project-inventory.md`  
 **Decision log:** `docs/decision-log.md`
 
@@ -13,8 +13,8 @@
 |---|---|---|---:|---|
 | 01 | Project Discovery | Completed | 100% | Inventory, status and decision log created; documentation alignment completed; accepted by project owner 2026-12-24 |
 | 02 | Requirements | Completed | 100% | Requirements and scope documents accepted by project owner 2026-12-24 |
-| 03 | System Architecture | Completed | 100% | Logical/Reference Architecture accepted 2026-12-24; physical engineering architecture not verified; Phase 04 not started |
-| 04 | Building Illustration | Not Started | 0% | Reference sketch retained as reference only; not an engineering drawing |
+| 03 | System Architecture | Completed | 100% | Logical/Reference Architecture accepted 2026-12-24; physical engineering architecture not verified |
+| 04 | Building Illustration | Pending Review | 100% | Conceptual SVG/PNG illustration and notes created; awaiting project owner review |
 | 05 | Mathematical Model Review | Not Started | 0% | Includes comparison of Solar Allocation Charging vs Solar Surplus Charging |
 | 06 | Dataset Preparation | Not Started | 0% | Six additional synthetic profiles accepted as planning only; no datasets generated |
 | 07 | Data Loader and Validator | Not Started | 0% | Owner confirmed no implementation outside known repository; D-12/INV-11 closed. Phase 02–06 precede Phase 07 |
@@ -141,7 +141,7 @@ Files modified in this follow-up: `PROJECT-ROADMAP.md`, `AGENTS.md`, `README.md`
 
 Tests executed: none (documentation-only changes; no automated tests exist). Test results: 0 passed, 0 failed, 0 skipped (not applicable).
 
-Remaining pending decisions are listed in `docs/decision-log.md` §4. **Project owner acceptance:** Phase 01, Phase 02 and Phase 03 are **Completed** (accepted 2026-12-24). Phase 03 acceptance is for Logical/Reference Architecture only; physical engineering architecture remains unverified. Phase 04 has not started and awaits approval.
+Remaining pending decisions are listed in `docs/decision-log.md` §4. **Project owner acceptance:** Phase 01, Phase 02 and Phase 03 are **Completed** (accepted 2026-12-24). Phase 03 acceptance is for Logical/Reference Architecture only; physical engineering architecture remains unverified. Phase 04 is **Pending Review** (see §6); Phase 05 has not started.
 
 ---
 
@@ -220,7 +220,7 @@ No automated tests exist in the repository and none were executed. Documentation
 
 ### 10. Recommended Next Phase
 
-**Phase 03 — Energy System Architecture** was started after Phase 02 acceptance and was accepted as Logical/Reference Architecture on 2026-12-24 (see §5). Phase 04 has not started.
+**Phase 03 — Energy System Architecture** was started after Phase 02 acceptance and was accepted as Logical/Reference Architecture on 2026-12-24 (see §5). Phase 04 was subsequently started and is now Pending Review (see §6).
 
 ---
 
@@ -299,11 +299,86 @@ No automated tests exist in the repository and none were executed. Documentation
 
 ### 10. Recommended Next Phase
 
-**Phase 04 — Conceptual Building Illustration**, pending project owner approval to start. The existing reference sketch remains reference material only and must not be treated as an engineering drawing or evidence of installed equipment. No Phase 04 work has started.
+**Phase 04 — Conceptual Building Illustration** was started after Phase 03 acceptance and is now Pending Review (see §6). The existing reference sketch remains reference material only and must not be treated as an engineering drawing or evidence of installed equipment. Phase 05 has not started.
 
 ---
 
-## 6. Development Checklist
+## 6. Phase 04 Completion Report
+
+**Phase Number:** 04  
+**Phase Name:** Conceptual Building Illustration  
+**Status:** Pending Review — awaiting project owner review
+
+### 1. Work Completed
+
+- Created a generic conceptual office-building energy-system illustration as editable SVG and rasterized PNG (1600×1050).
+- Illustrated rooftop solar PV, conceptual battery storage cabinets, electrical distribution, utility grid import-only connection, EMS conceptual block and directional conceptual energy-flow arrows.
+- Included the exact conceptual disclaimer and explanatory footer; no CHP/thermal components shown because V1 excludes them.
+- Included the Solar Allocation Charging accounting-allocation limitation and Phase 05 comparison note.
+- Documented visual content, modeling consistency, visual asset classification, assumptions, limitations, regeneration command and owner review checklist in `docs/illustration-notes.md`.
+- Preserved `assets/reference/office-solar-sketch.jpg` unchanged as reference material only.
+- Did not change formulas, create code/configuration/datasets, install dependencies or perform Git commit/push.
+
+### 2. Files Created
+
+| File | Purpose |
+|---|---|
+| `assets/images/office-building-concept.svg` | Editable conceptual vector illustration |
+| `assets/images/office-building-concept.png` | Rasterized PNG of the conceptual illustration |
+| `docs/illustration-notes.md` | Purpose, content, assumptions, limitations and review notes |
+
+### 3. Files Modified
+
+- `docs/project-status.md` — Phase 04 status, completion report and checklist added.
+- `PROJECT-ROADMAP.md` — status table updated to Phase 04 Pending Review.
+- `docs/decision-log.md` — phase status note updated.
+- `docs/project-inventory.md` — Phase 04 deliverables recorded.
+
+### 4. Tests Executed
+
+No automated tests exist in the repository and none were executed. SVG-to-PNG export was performed using Inkscape and files were checked with `file`; the exported PNG was inspected for content/layout. No code or dataset tests apply.
+
+### 5. Test Results
+
+- Passed: 0 (no automated tests exist)
+- Failed: 0
+- Skipped: 0
+- Not applicable: documentation/visual asset phase
+
+### 6. Technical Decisions
+
+- Created the illustration as an editable SVG and exported PNG using Inkscape; SVG serves as the editable original design source.
+- Used a generic conceptual office building rather than reproducing the existing reference sketch or asserting Wisma TNB layout/equipment.
+- Kept all flow arrows conceptual; no inverter topology, physical wiring or equipment specifications selected.
+- Included explicit conceptual/not-engineering-drawing disclaimers and the Solar Allocation Charging limitation.
+- Excluded CHP/thermal visuals from V1 illustration; reference sketch retains CHP as reference/V2 only.
+
+### 7. Assumptions
+
+- Building appearance, equipment arrangement, cabinet count and flow paths are illustrative only and are not actual specifications.
+- No actual equipment ratings, capacities, locations or meter identities are represented.
+- Project owner must review appearance, arrangement and labels before acceptance.
+
+### 8. Outstanding Issues
+
+- Project owner review of building appearance, equipment arrangement, labels and visual clarity is required.
+- Physical engineering architecture remains unverified (topology, inverter arrangement, measurement boundaries, equipment ratings) as recorded for Phase 03.
+- Solar Allocation Charging vs Solar Surplus Charging comparison remains required in Phase 05.
+- Deferred/provisional modeling decisions remain recorded in `docs/decision-log.md`.
+
+### 9. Human Approval Required
+
+- Review and approve the Phase 04 illustration deliverables and `docs/illustration-notes.md`.
+- Confirm the conceptual labels and arrangement are acceptable for documentation/presentation.
+- Approve starting Phase 05 — Mathematical Model Review and Validation only after Phase 04 acceptance.
+
+### 10. Recommended Next Phase
+
+**Phase 05 — Mathematical Model Review and Validation**, after project owner approval of Phase 04. Phase 05 must evaluate Solar Allocation Charging vs Solar Surplus Charging, terminal SOC schema, tolerances, disabled-battery rules, degradation basis and topology-dependent constraints before implementation. No Phase 05 work has started.
+
+---
+
+## 7. Development Checklist
 
 ### Phase 01 — Completed Deliverables (accepted 2026-12-24)
 
@@ -339,11 +414,18 @@ No automated tests exist in the repository and none were executed. Documentation
 - [x] `diagrams/system-architecture.mmd` created and accepted
 - [x] `diagrams/energy-flow.mmd` created and accepted
 - [x] Project owner approval of Phase 03 Logical/Reference Architecture deliverables
-- [ ] Project owner approval to start Phase 04
+- [x] Project owner approved start of Phase 04
+
+### Phase 04 — Deliverables (created; pending review)
+
+- [x] `assets/images/office-building-concept.svg` created
+- [x] `assets/images/office-building-concept.png` created
+- [x] `docs/illustration-notes.md` created
+- [ ] Project owner approval of Phase 04 deliverables
+- [ ] Project owner approval to start Phase 05
 
 ### Future Phase Deliverables (not started)
 
-- [ ] Phase 04 — Approved conceptual illustration and notes
 - [ ] Phase 05 — Mathematical model review and approved assumptions
 - [ ] Phase 06 — Synthetic datasets, effective YAML config and assumptions
 - [ ] Phase 07 — Data loader, validator and tests

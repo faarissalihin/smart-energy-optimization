@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1050" viewBox="0 0 1600 1050">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f8fbfd"/>
+      <stop offset="1" stop-color="#e6eef5"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#dcebf5"/>
+      <stop offset="1" stop-color="#b9d4e6"/>
+    </linearGradient>
+    <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1f4f9c"/>
+      <stop offset="1" stop-color="#2d73d0"/>
+    </linearGradient>
+    <linearGradient id="cabinet" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e5edf4"/>
+      <stop offset="1" stop-color="#c7d5e2"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#cbd5e1" stroke-width="0.6" opacity="0.35"/>
+    </pattern>
+    <pattern id="facade" width="52" height="56" patternUnits="userSpaceOnUse">
+      <rect x="7" y="9" width="38" height="38" rx="2" fill="url(#glass)" stroke="#64748b" stroke-width="1.2"/>
+      <path d="M 26 9 L 26 47 M 7 28 L 45 28" stroke="#94a3b8" stroke-width="0.8" opacity="0.55"/>
+    </pattern>
+    <clipPath id="panelClip">
+      <polygon points="460,236 700,236 732,276 428,276"/>
+    </clipPath>
+    <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrowAmber" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#b45309"/>
+    </marker>
+    <marker id="arrowTeal" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arrowGray" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <rect width="1600" height="1050" fill="url(#bg)"/>
+  <rect width="1600" height="1050" fill="url(#grid)"/>
+
+  <!-- Header -->
+  <text x="60" y="64" font-family="DejaVu Sans, Arial, sans-serif" font-size="34" font-weight="700" fill="#0f172a">Smart Energy Optimization System for Office Building</text>
+  <text x="60" y="99" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" fill="#334155">V1 Conceptual Energy System Illustration — Solar PV, Battery Storage, Grid Import and Building Load</text>
+  <rect x="1248" y="34" width="300" height="48" rx="24" fill="#fff7ed" stroke="#b45309" stroke-width="2"/>
+  <text x="1398" y="65" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" font-weight="700" fill="#92400e">CONCEPTUAL ILLUSTRATION</text>
+
+  <!-- Ground / background line -->
+  <line x1="70" y1="742" x2="1530" y2="742" stroke="#94a3b8" stroke-width="2" opacity="0.7"/>
+  <ellipse cx="590" cy="744" rx="245" ry="14" fill="#0f172a" opacity="0.10"/>
+
+  <!-- Sun -->
+  <g>
+    <circle cx="250" cy="178" r="34" fill="#fbbf24" stroke="#d97706" stroke-width="3"/>
+    <g stroke="#d97706" stroke-width="4" stroke-linecap="round">
+      <line x1="250" y1="122" x2="250" y2="104"/>
+      <line x1="250" y1="252" x2="250" y2="234"/>
+      <line x1="194" y1="178" x2="176" y2="178"/>
+      <line x1="324" y1="178" x2="306" y2="178"/>
+      <line x1="210" y1="138" x2="197" y2="125"/>
+      <line x1="303" y1="231" x2="290" y2="218"/>
+      <line x1="290" y1="138" x2="303" y2="125"/>
+      <line x1="210" y1="218" x2="197" y2="231"/>
+    </g>
+    <text x="250" y="286" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#475569">Solar resource</text>
+  </g>
+
+  <!-- Office building -->
+  <g>
+    <rect x="420" y="300" width="330" height="432" rx="4" fill="#dbe7f0" stroke="#334155" stroke-width="3"/>
+    <rect x="426" y="352" width="318" height="374" fill="url(#facade)" stroke="#64748b" stroke-width="1"/>
+    <rect x="420" y="300" width="330" height="52" fill="#1e3a5f" stroke="#334155" stroke-width="3"/>
+    <text x="585" y="334" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#f8fafc" letter-spacing="1.5">OFFICE BUILDING</text>
+    <rect x="545" y="651" width="82" height="81" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/>
+    <rect x="585" y="651" width="2" height="81" fill="#94a3b8"/>
+    <text x="585" y="748" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#475569">Conceptual building — not a verified layout</text>
+  </g>
+
+  <!-- Rooftop PV array -->
+  <g>
+    <line x1="470" y1="278" x2="470" y2="236" stroke="#334155" stroke-width="3"/>
+    <line x1="550" y1="278" x2="550" y2="236" stroke="#334155" stroke-width="3"/>
+    <line x1="630" y1="278" x2="630" y2="236" stroke="#334155" stroke-width="3"/>
+    <line x1="690" y1="278" x2="690" y2="236" stroke="#334155" stroke-width="3"/>
+    <polygon points="460,236 700,236 732,276 428,276" fill="url(#panel)" stroke="#0f2d5c" stroke-width="3"/>
+    <g clip-path="url(#panelClip)">
+      <g stroke="#bfdbfe" stroke-width="1.2" opacity="0.8">
+        <line x1="488" y1="236" x2="456" y2="276"/>
+        <line x1="518" y1="236" x2="494" y2="276"/>
+        <line x1="548" y1="236" x2="532" y2="276"/>
+        <line x1="578" y1="236" x2="570" y2="276"/>
+        <line x1="608" y1="236" x2="608" y2="276"/>
+        <line x1="638" y1="236" x2="646" y2="276"/>
+        <line x1="668" y1="236" x2="684" y2="276"/>
+        <line x1="440" y1="249" x2="714" y2="249"/>
+        <line x1="434" y1="262" x2="724" y2="262"/>
+      </g>
+    </g>
+    <text x="585" y="216" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#1e3a5f">Rooftop Solar PV (conceptual)</text>
+  </g>
+
+  <!-- Utility grid pylon -->
+  <g>
+    <g stroke="#475569" stroke-width="5" stroke-linecap="round" fill="none">
+      <line x1="160" y1="742" x2="205" y2="430"/>
+      <line x1="255" y1="742" x2="210" y2="430"/>
+      <line x1="205" y1="430" x2="210" y2="430"/>
+      <line x1="172" y1="620" x2="244" y2="620"/>
+      <line x1="181" y1="535" x2="235" y2="535"/>
+      <line x1="172" y1="620" x2="235" y2="535"/>
+      <line x1="181" y1="535" x2="244" y2="620"/>
+      <line x1="170" y1="430" x2="245" y2="430"/>
+      <line x1="185" y1="475" x2="232" y2="475"/>
+    </g>
+    <text x="190" y="778" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="700" fill="#334155">UTILITY GRID</text>
+    <text x="190" y="799" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#475569">Import only • No export</text>
+  </g>
+
+  <!-- Electrical distribution -->
+  <g>
+    <rect x="840" y="468" width="150" height="192" rx="6" fill="url(#cabinet)" stroke="#334155" stroke-width="3"/>
+    <rect x="853" y="482" width="124" height="164" rx="3" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+    <line x1="855" y1="592" x2="975" y2="592" stroke="#94a3b8" stroke-width="1.5"/>
+    <path d="M 925 505 L 895 558 L 918 558 L 905 620 L 942 565 L 917 565 Z" fill="#b45309" stroke="#78350f" stroke-width="2"/>
+    <circle cx="888" cy="512" r="6" fill="#16a34a"/>
+    <circle cx="964" cy="512" r="6" fill="#16a34a"/>
+    <text x="915" y="692" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#334155">ELECTRICAL DISTRIBUTION</text>
+    <text x="915" y="712" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#64748b">Conceptual panel / bus — topology not verified</text>
+  </g>
+
+  <!-- Battery energy storage -->
+  <g>
+    <rect x="1125" y="548" width="260" height="16" rx="3" fill="#94a3b8"/>
+    <g>
+      <rect x="1140" y="500" width="68" height="132" rx="4" fill="url(#cabinet)" stroke="#334155" stroke-width="2.5"/>
+      <rect x="1221" y="500" width="68" height="132" rx="4" fill="url(#cabinet)" stroke="#334155" stroke-width="2.5"/>
+      <rect x="1302" y="500" width="68" height="132" rx="4" fill="url(#cabinet)" stroke="#334155" stroke-width="2.5"/>
+      <g stroke="#94a3b8" stroke-width="2">
+        <line x1="1152" y1="548" x2="1196" y2="548"/>
+        <line x1="1152" y1="560" x2="1196" y2="560"/>
+        <line x1="1152" y1="572" x2="1196" y2="572"/>
+        <line x1="1233" y1="548" x2="1277" y2="548"/>
+        <line x1="1233" y1="560" x2="1277" y2="560"/>
+        <line x1="1233" y1="572" x2="1277" y2="572"/>
+        <line x1="1314" y1="548" x2="1358" y2="548"/>
+        <line x1="1314" y1="560" x2="1358" y2="560"/>
+        <line x1="1314" y1="572" x2="1358" y2="572"/>
+      </g>
+      <g fill="#0f766e">
+        <rect x="1164" y="514" width="20" height="12" rx="2"/>
+        <rect x="1245" y="514" width="20" height="12" rx="2"/>
+        <rect x="1326" y="514" width="20" height="12" rx="2"/>
+      </g>
+    </g>
+    <text x="1255" y="486" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="700" fill="#1e3a5f">BATTERY ENERGY STORAGE (BESS)</text>
+    <text x="1255" y="654" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#475569">SOC in kWh</text>
+    <text x="1255" y="714" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#64748b">Conceptual storage area — not a verified layout</text>
+  </g>
+
+  <!-- EMS -->
+  <g>
+    <rect x="850" y="242" width="236" height="140" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="3"/>
+    <rect x="868" y="260" width="200" height="52" rx="4" fill="#1e3a8a"/>
+    <text x="968" y="281" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#f8fafc">ENERGY MANAGEMENT SYSTEM</text>
+    <text x="968" y="300" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#bfdbfe">EMS — conceptual</text>
+    <text x="968" y="337" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#1e3a8a">Offline optimization &amp; scheduling</text>
+    <text x="968" y="358" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#475569">No real-time equipment control</text>
+  </g>
+
+  <!-- Energy flow arrows (conceptual) -->
+  <g fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <!-- PV to distribution -->
+    <path d="M 742 270 C 805 315, 860 395, 895 462" stroke="#2563eb" marker-end="url(#arrowBlue)"/>
+    <!-- Distribution to building -->
+    <path d="M 836 565 L 756 565" stroke="#b45309" marker-end="url(#arrowAmber)"/>
+    <!-- Grid import to distribution (routed below building and into left side) -->
+    <path d="M 207 742 L 207 812 L 800 812 L 800 640 L 836 640" stroke="#0f766e" marker-end="url(#arrowTeal)"/>
+    <!-- Charge: distribution to BESS -->
+    <path d="M 996 535 L 1116 535" stroke="#0f766e" marker-end="url(#arrowTeal)"/>
+    <!-- Discharge: BESS to distribution -->
+    <path d="M 1116 618 L 996 618" stroke="#0f766e" marker-end="url(#arrowTeal)"/>
+  </g>
+
+  <!-- Arrow labels -->
+  <text x="815" y="430" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#1d4ed8">PV generation</text>
+  <text x="815" y="447" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#475569">(conceptual flow)</text>
+  <text x="798" y="551" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#92400e">Building load</text>
+  <text x="556" y="838" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f766e">Grid import only (conceptual)</text>
+  <text x="1056" y="512" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.5" fill="#0f766e">Charge — PV allocation</text>
+  <text x="1056" y="524" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.5" fill="#0f766e">accounting</text>
+  <text x="1056" y="642" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#0f766e">Discharge to load</text>
+
+  <!-- EMS dashed links -->
+  <g fill="none" stroke="#64748b" stroke-width="2.5" stroke-dasharray="8 7" opacity="0.85">
+    <path d="M 850 300 C 760 260, 690 240, 640 236" marker-end="url(#arrowGray)"/>
+    <path d="M 1086 330 C 1140 390, 1160 450, 1150 494" marker-end="url(#arrowGray)"/>
+    <path d="M 880 382 C 870 415, 880 438, 900 462" marker-end="url(#arrowGray)"/>
+    <path d="M 850 360 C 690 390, 420 390, 240 410" marker-end="url(#arrowGray)"/>
+  </g>
+  <!-- Solar allocation charging limitation note -->
+  <rect x="1040" y="744" width="510" height="84" rx="8" fill="#fff7ed" stroke="#b45309" stroke-width="1.8"/>
+  <text x="1058" y="766" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#92400e">Current model note: Solar Allocation Charging is an accounting</text>
+  <text x="1058" y="784" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#7c2d12">allocation only. It does not trace physical electrons or guarantee</text>
+  <text x="1058" y="802" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#7c2d12">PV-surplus charging; grid import may serve load while PV is allocated</text>
+  <text x="1058" y="820" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#7c2d12">to charging. Phase 05 comparison is required.</text>
+
+  <!-- Legend -->
+  <g>
+    <rect x="60" y="850" width="940" height="58" rx="8" fill="#ffffff" opacity="0.85" stroke="#cbd5e1" stroke-width="1.5"/>
+    <line x1="82" y1="874" x2="140" y2="874" stroke="#2563eb" stroke-width="5" marker-end="url(#arrowBlue)"/>
+    <text x="152" y="879" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#334155">Conceptual electrical energy flow</text>
+    <line x1="410" y1="874" x2="468" y2="874" stroke="#64748b" stroke-width="2.5" stroke-dasharray="8 7" marker-end="url(#arrowGray)"/>
+    <text x="480" y="879" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#334155">Conceptual EMS link (not wiring)</text>
+    <text x="742" y="879" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#64748b">Arrows are illustrative only — not verified electrical topology</text>
+  </g>
+
+  <!-- Footer disclaimer -->
+  <rect x="0" y="925" width="1600" height="125" fill="#0f172a"/>
+  <text x="800" y="962" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#ffffff">Conceptual illustration — not an actual installed energy system.</text>
+  <text x="800" y="992" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#cbd5e1">Not an engineering drawing. Equipment arrangement, sizes, ratings, meter locations and flow paths are illustrative only; no actual building layout or equipment specification is verified.</text>
+  <text x="800" y="1020" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#94a3b8">V1 scope: Solar PV, Battery Energy Storage, Grid Import and Building Load. CHP and thermal systems are V2/future topics and are not shown.</text>
+</svg>

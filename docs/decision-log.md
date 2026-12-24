@@ -6,7 +6,8 @@
 **Authority:** Records decisions communicated by the project owner; unresolved matters remain pending and must not be treated as approved engineering specifications.  
 **Phase 01 status:** Completed — accepted by project owner on 2026-12-24.  
 **Phase 02 status:** Completed — accepted by project owner on 2026-12-24.  
-**Phase 03 status:** Completed — Logical/Reference Architecture and diagrams accepted by project owner on 2026-12-24; physical engineering architecture not verified. Phase 04 has not started.
+**Phase 03 status:** Completed — Logical/Reference Architecture and diagrams accepted by project owner on 2026-12-24; physical engineering architecture not verified.  
+**Phase 04 status:** Pending Review — conceptual illustration deliverables created; awaiting project owner review. Phase 05 has not started.
 
 ---
 
@@ -78,4 +79,4 @@ Inspection performed on 2026-12-24 (read-only Git commands; no commit, push, bra
 
 **Closed item:** D-12 (INV-11) is closed. The project owner confirmed no Phase 07 implementation exists outside the known repository; Phase 07 status is Not Started (0%).
 
-Phase 02 deliverables were accepted by the project owner on 2026-12-24. Phase 03 Logical/Reference Architecture and diagrams were accepted by the project owner on 2026-12-24; physical engineering architecture remains unverified and Phase 04 has not started.
+Phase 02 deliverables were accepted by the project owner on 2026-12-24. Phase 03 Logical/Reference Architecture and diagrams were accepted by the project owner on 2026-12-24; physical engineering architecture remains unverified. Phase 04 conceptual illustration deliverables have been created and await project owner review; Phase 05 has not started.
