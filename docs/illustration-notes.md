@@ -2,7 +2,7 @@
 
 **Document:** `docs/illustration-notes.md`  
 **Phase:** 04 — Conceptual Building Illustration  
-**Status:** Draft — Pending project owner review  
+**Status:** Approved by project owner on 2026-12-24  
 **Date:** 2026-12-24  
 **Related documents:** `PROJECT-ROADMAP.md` Phase 04, `AGENTS.md` §11, `docs/decision-log.md` D-14, `docs/architecture/system-architecture.md`
 
@@ -104,14 +104,14 @@ No actual layout or appearance of Wisma TNB is asserted by the new illustration.
 
 ## 7. Project Owner Review Checklist
 
-- [ ] Building appearance and labels are acceptable for a generic conceptual office building.
-- [ ] Rooftop PV, BESS area, electrical distribution, grid connection and EMS are understandable and clearly conceptual.
-- [ ] Energy-flow arrows are sufficiently clear and not misleading as verified physical wiring/topology.
-- [ ] Solar Allocation Charging limitation note is accurate and visible.
-- [ ] Conceptual disclaimer and "not an engineering drawing" statements are visible and clear.
-- [ ] No excluded V1 component (such as CHP) or unverified equipment specification is presented as installed fact.
-- [ ] SVG and PNG are consistent and suitable for GitHub documentation.
-- [ ] Project owner approves the illustration for documentation/presentation use.
+- [x] Building appearance and labels are acceptable for a generic conceptual office building.
+- [x] Rooftop PV, BESS area, electrical distribution, grid connection and EMS are understandable and clearly conceptual.
+- [x] Energy-flow arrows are sufficiently clear and not misleading as verified physical wiring/topology.
+- [x] Solar Allocation Charging limitation note is accurate and visible.
+- [x] Conceptual disclaimer and "not an engineering drawing" statements are visible and clear.
+- [x] No excluded V1 component (such as CHP) or unverified equipment specification is presented as installed fact.
+- [x] SVG and PNG are consistent and suitable for GitHub documentation.
+- [x] Project owner approves the illustration for documentation/presentation use (accepted 2026-12-24).
 
 ---
 

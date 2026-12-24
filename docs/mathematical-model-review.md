@@ -1,0 +1,421 @@
+# Mathematical Model Review and Validation
+
+**Document:** `docs/mathematical-model-review.md`  
+**Phase:** 05 — Mathematical Model Review and Validation  
+**Status:** Draft — Pending project owner review and approval  
+**Date:** 2026-12-24  
+**Model reviewed:** `docs/04-optimization-model.md` v1.0 (Draft)  
+**Related documents:** `docs/05-input-dataset-specification.md`, `docs/architecture/system-architecture.md`, `docs/decision-log.md`, `docs/requirements.md`, `docs/functional-requirements.md`, `docs/non-functional-requirements.md`
+
+> **Important:** This is a review report. **No mathematical formula in `docs/04-optimization-model.md` has been changed by this phase.** Any recommended correction below requires project owner approval and a separate documentation update before implementation.
+
+---
+
+## 1. Purpose and Scope
+
+This review verifies the V1 mathematical formulation before implementation, in accordance with Roadmap Phase 05 and `AGENTS.md` §5. It covers:
+
+- Objective function and two-stage optimization.
+- Electrical energy balance.
+- Solar PV allocation and curtailment.
+- Battery SOC, efficiency, power limits and operating-mode constraints.
+- Grid import limits and no-export boundary.
+- Terminal SOC policies.
+- Topology-dependent inverter constraints.
+- Solar self-consumption policy and the comparison of Solar Allocation Charging vs Solar Surplus Charging.
+- Potential infeasibility conditions and missing constraints.
+- Validation requirements, approved assumptions and decisions required before implementation.
+
+The review is limited to the documented mathematical specification. No optimization engine, test suite, dataset or configuration was created or modified in Phase 05.
+
+---
+
+## 2. Review Method
+
+The review:
+
+1. Read `docs/04-optimization-model.md` completely and mapped every equation/constraint to its variables, parameters and units.
+2. Checked the equations algebraically for consistency with the declared common AC modeling boundary (§3 of the model).
+3. Cross-checked the model against the dataset specification, system architecture, requirements and decision log.
+4. Evaluated the Roadmap Phase 05 required considerations and the Phase 01/03 follow-up items.
+5. Recorded findings and recommendations without silently changing formulas or engineering assumptions.
+
+---
+
+## 3. Executive Summary
+
+The V1 formulation is broadly a linear MILP with clear variable definitions, explicit PV allocation, SOC tracking, charge/discharge exclusivity, grid import limits and a two-stage PV curtailment objective. Several items are properly bounded or explicitly conditional.
+
+However, the review identified **one high-severity mathematical consistency issue** and several conditional/pending engineering decisions that must be resolved before implementation:
+
+| ID | Finding | Severity | Status |
+|---|---|---|---|
+| MR-01 | Electrical energy balance omits PV-to-battery supply while including battery charging demand; algebraically inconsistent with PV allocation and `P_charge = P_PV,charge`. | **High** | Requires project owner approval before model update |
+| MR-02 | Solar Allocation Charging vs Solar Surplus Charging policy comparison is structurally complete at specification level, but final policy is not yet selected. | High | Pending project owner decision |
+| MR-03 | Inverter constraints are topology-dependent, optional and currently inactive; parameter mapping and boundary assumptions remain unverified. | High | Pending Engineering Validation |
+| MR-04 | Common AC bus and efficiency loss boundary are temporary modeling assumptions, not verified physical topology. | High | Pending Engineering Validation |
+| MR-05 | Solar priority is objective-based and tie-broken by Stage 2, not a hard physical priority constraint; Solar Allocation allows grid import while PV is allocated to charging. | Medium | Document/decision required |
+| MR-06 | Degradation cost uses AC-side throughput and an illustrative zero value only for initial tests; non-zero calibration is pending. | Medium | Provisional/Pending validation |
+| MR-07 | Terminal SOC schema is provisional; policy behavior when the battery is disabled and reachability of target policy values need explicit treatment. | Medium | Provisional/Pending confirmation |
+| MR-08 | Demand charges, fixed charges, taxes and complex tariff structures are excluded; only an energy-based hourly tariff is modeled. | Medium | Scope assumption — confirm for V1 |
+| MR-09 | Grid import capacity sufficiency cannot be verified for actual building data; illustrative sample load is below illustrative limit, but actual limits are unknown. | Medium | Pending data/engineering validation |
+| MR-10 | Verification requirements should explicitly include the solar charging equality and disabled-battery rules after model correction. | Low/Medium | Recommendation |
+| MR-11 | Parameter naming/mapping for PV inverter and battery inverter limits is ambiguous (`max_ac_output_kw` vs `P_PV,max`; `P_BESS,charge,max`/`P_BESS,discharge,max` vs battery power limits). | Medium | Documentation clarification / Pending Engineering Validation |
+| MR-12 | Tolerance separation is documented, but V1 implementation must enforce no hidden defaults and clarify cost-validation tolerance handling. | Medium | Provisional configuration decision |
+
+The model must **not** be treated as ready for implementation until MR-01 is resolved and the owner approves the required model decisions. No model update was applied in this Phase 05 report.
+
+---
+
+## 4. Boundary, Units and Data Parameter Review
+
+| Item | Review result |
+|---|---|
+| Power units | kW for all power variables; kWh for stored energy; RM/kWh for tariff; RM for cost; hour for Δt. Consistent. |
+| PV capacity vs output | Model correctly distinguishes installed PV capacity in kWp from hourly available PV output in kW; no substitution allowed. |
+| Common AC bus | All power variables are declared at a common AC modeling boundary; temporary assumption recorded as D-08/INV-07, not a verified physical topology. |
+| Efficiency boundary | `η_c` and `η_d` are applied at AC-side charging/discharging power; whether efficiencies include inverter/transformer losses depends on unverified physical topology. |
+| SOC representation | SOC is stored energy in kWh, end of interval t; nominal capacity `E^max` is the SOC% reporting denominator, not the upper operating limit. Consistent with D-10. |
+| Sensor/meter boundary | Actual meter locations and physical measurement points remain unverified; logical measurement mapping is in the Phase 03 architecture document. |
+
+---
+
+## 5. Mathematical Equation Reference and Review Status
+
+| Ref | Equation / constraint | Model reference | Review status |
+|---|---|---|---|
+| E-01 | PV allocation: `P^PV,load_t + P^PV,charge_t + P^PV,curt_t = PV^avail_t`, all allocations non-negative. | §8.1 | **Pass** — conservation of available PV accounting. |
+| E-02 | Electrical balance (current): `P^PV,load_t + P^grid_t + P^discharge_t = L_t + P^charge_t`. | §8.2 | **Issue MR-01** — omits `P^PV,charge_t` on supply side while retaining `P^charge_t` on demand side; inconsistent when E-03 holds. |
+| E-03 | Solar charging equality: `P^charge_t = P^PV,charge_t`. | §8.3 | **Conditional** — valid as Solar Allocation Charging accounting constraint; policy choice pending MR-02; cannot repair E-02 alone. |
+| E-04 | SOC progression: `SOC_t = SOC_{t-1} + η_c P^charge_t Δt − P^discharge_t Δt / η_d`; `SOC_1` uses `E^0`; `SOC_0 = E^0`. | §8.4 | **Pass** — consistent with AC-side efficiency interpretation; physical efficiency scope conditional on topology. |
+| E-05 | SOC limits and configuration relationships: `E^min ≤ SOC_t ≤ E^upper`; `0 ≤ E^min ≤ E^upper ≤ E^max`; `E^min ≤ E^0 ≤ E^upper`. | §8.5 | **Pass** — correct bounds; `E^max` reporting role is clear. |
+| E-06 | Charge power: `0 ≤ P^charge_t ≤ P^charge,max y_t`. | §8.6 | **Pass** — enforces charging limit and mode. |
+| E-07 | Discharge power: `0 ≤ P^discharge_t ≤ P^discharge,max (1 − y_t)`. | §8.7 | **Pass** — with E-06 prevents simultaneous charging/discharging. |
+| E-08 | Grid import: `0 ≤ P^grid_t ≤ P^grid,max`. | §8.8 | **Pass** for import-only boundary; infeasibility must be reported when insufficient. |
+| E-09 | Optional PV inverter limit: `P^PV,load_t + P^PV,charge_t ≤ P^PV,max`. | §8.9 | **Conditional / inactive** — boundary and topology unverified; may double-count if `PV^avail` already measured at AC boundary; do not activate without verified specification. |
+| E-10 | Optional battery inverter limits: `P^charge_t ≤ P^BESS,charge,max`, `P^discharge_t ≤ P^BESS,discharge,max`. | §8.10 | **Conditional / inactive** — shares parameters with battery limits; missing distinct configuration mapping; topology unverified. |
+| E-11 | Terminal SOC policies: cyclic `SOC_24 = E^0`; minimum `SOC_24 ≥ E^terminal,min`; target `SOC_24 = E^terminal,target`. | §8.11 | **Pass with provisional schema** — values not fixed; schema and disabled-battery interaction require confirmation. |
+| E-12 | Primary objective: `min Z = Σ_t Δt [C^grid_t P^grid_t + C^deg (P^charge_t + P^discharge_t)]`. | §7.1 | **Pass conditional** — linear; energy-only tariff; degradation basis and zero-test value provisional. |
+| E-13 | Stage 2 objective: `min Z_2 = Σ_t P^PV,curt_t Δt` subject to `Z ≤ Z* + ε`. | §7.2 | **Pass conditional** — requires configured ε in RM; Stage 2 must not run without ε; no hidden default. |
+| E-14 | Battery disabled: `P^charge_t = P^discharge_t = P^PV,charge_t = 0`; SOC constraints and terminal SOC not applied; SOC/SOC% reported `null`. | §8.12 | **Provisional** — documented; reporting/validation must enforce no SOC-0 interpretation. |
+
+---
+
+## 6. Detailed Findings and Recommendations
+
+### MR-01 — Electrical energy balance is algebraically inconsistent with PV-to-battery charging (High)
+
+**Observation:** The model contains three equations that apply simultaneously for an enabled battery:
+
+- PV allocation (E-01):
+  \[
+  P^{PV,load}_t + P^{PV,charge}_t + P^{PV,curt}_t = PV^{avail}_t
+  \]
+- Electrical balance (E-02):
+  \[
+  P^{PV,load}_t + P^{grid}_t + P^{discharge}_t = L_t + P^{charge}_t
+  \]
+- Solar charging equality (E-03):
+  \[
+  P^{charge}_t = P^{PV,charge}_t
+  \]
+
+Substituting E-01 and E-03 into E-02 shows that E-02 omits the PV-to-battery supply term while still including battery charging as a demand term:
+
+\[
+P^{PV,load}_t + P^{grid}_t + P^{discharge}_t = L_t + P^{PV,charge}_t
+\]
+
+The PV supply delivered to the common bus is `P^PV,load_t + P^PV,charge_t` (assuming `P^PV,charge_t` is measured at the same AC boundary as §3 requires), but only `P^PV,load_t` is counted on the left-hand side.
+
+**Illustrative one-interval check (synthetic numbers, not actual data):**
+
+Suppose `PV_avail = 10 kW`, `L = 100 kW`, `P^PV,charge = P^charge = 10 kW`, `P^PV,curt = 0`, and `P^discharge = 0` over one hour:
+
+- E-01 gives `P^PV,load = 0 kW`.
+- Current E-02 gives `0 + P^grid + 0 = 100 + 10`, so `P^grid = 110 kW`.
+- Primary energy input is nominally `PV_avail + P^grid = 10 + 110 = 120 kW`, while the represented building load plus battery charging demand is `L + P^charge = 100 + 10 = 110 kW`. The `10 kW` PV allocated to battery charging is not accounted for as a supply anywhere, producing a 10 kW per interval imbalance.
+
+**Impact:** If implemented as written, the model can produce physically inconsistent dispatch, distorted grid import/cost and SOC results for enabled battery charging. It is not merely a wording issue; the feasible set and objective are affected when charging is nonzero.
+
+**Recommended correction (requires approval; not applied):**
+
+Retain the common AC bus boundary and make the supply/demand accounting include PV-to-battery power on the supply side:
+
+\[
+P^{PV,load}_t + P^{PV,charge}_t + P^{grid}_t + P^{discharge}_t
+=
+L_t + P^{charge}_t
+\]
+
+With E-03 (`P^charge = P^PV,charge`), this simplifies to:
+
+\[
+P^{PV,load}_t + P^{grid}_t + P^{discharge}_t = L_t
+\]
+
+This is consistent with all power quantities being measured at the common AC bus, with PV allocation including PV sent to battery, and with battery charging energy being supplied from the PV allocation rather than created from an omitted source.
+
+An alternative interpretation that treats `P^PV,charge` as a direct battery-side/DC flow outside the common AC bus would require revising §3 and §8.3 and defining a different measurement boundary; it is **not recommended** unless a verified topology justifies it. No alternative is adopted here.
+
+**Affected future modules/tests (not present or modified in Phase 05):** `src/optimization/optimization_model.py`, `src/optimization/model_verification.py`, `src/optimization/result_processor.py`, `tests/test_optimization_model.py`, `tests/test_optimization_constraints.py`, and any exported cost/balance validation tests.
+
+**Decision required:** Project owner approval of the corrected balance equation before `docs/04-optimization-model.md` is updated and before any implementation.
+
+---
+
+### MR-02 — Solar Allocation Charging vs Solar Surplus Charging comparison (High; decision required)
+
+See §8 for the full comparison. The current formulation represents **Solar Allocation Charging** (E-03). It is an accounting allocation, not a physical trace of electrons, and does not guarantee charging only from PV surplus after serving building load. Grid import may serve load while available PV is allocated to charging.
+
+The final V1 charging policy is not yet selected. Phase 05 requires an explicit decision before the model is implemented or `docs/04-optimization-model.md` is updated.
+
+---
+
+### MR-03 — Inverter constraints and topology (High; conditional/inactive)
+
+- PV inverter constraint E-09 is appropriate only if the defined variables cross the same verified PV inverter boundary.
+- If `pv_available_kw` is already measured at the inverter AC output, applying E-09 as an additional limit may duplicate or conflict with the input boundary.
+- Battery inverter constraints E-10 use `P^BESS,charge,max` and `P^BESS,discharge,max`, which are not defined separately in the parameter table or YAML schema; they are currently represented only conceptually by battery maximum charging/discharging parameters.
+- No shared-inverter constraint is specified for a hybrid topology.
+- No physical topology, inverter arrangement or shared/separate inverter assumption is verified.
+
+**Recommendation:** Keep E-09 and E-10 inactive (`max_ac_output_kw: null`; no topology selected) until verified Phase 03/engineering information is available. Define distinct configuration mappings and test cases only after topology approval. Do not assume all equipment shares one inverter.
+
+---
+
+### MR-04 — Common AC bus and efficiency boundary (High; temporary assumption)
+
+- All model power variables are declared at a common AC bus, but this remains a temporary mathematical assumption (D-08/INV-07).
+- `η_c` and `η_d` apply to AC-side charging/discharging power in E-04. Whether these efficiencies include inverter, transformer or battery-pack losses is not verified.
+- If input data is DC-side PV output or battery power limits are DC-side, the conversion path and losses must be defined before using actual data.
+
+**Recommendation:** Retain the temporary assumption for synthetic V1 modeling only; do not claim physical accuracy for an actual building until topology, measurement boundaries and efficiency scope are verified and approved.
+
+---
+
+### MR-05 — Solar priority representation and Solar Allocation limitation (Medium)
+
+- There is no hard constraint forcing PV to serve building load before battery charging or forcing a lexicographic PV self-consumption priority.
+- Cost minimization encourages PV use when grid tariff is positive, and Stage 2 minimizes total PV curtailment subject to `Z ≤ Z* + ε`.
+- Solar Allocation Charging allows grid import to serve load while PV is allocated to charging. Under time-varying energy tariffs, this can create cost arbitrage behavior that is physically indistinguishable from grid charging at the common AC bus; it is a known limitation recorded in D-07.
+- It is also possible for Stage 2 to select a different dispatch within ε that changes battery/PV allocation while remaining within primary cost tolerance; this is an accepted two-stage trade-off but must be tested.
+
+**Recommendation:** Document explicitly that "solar self-consumption priority" is implemented through objective minimization plus Stage 2 curtailment minimization, not as a physical flow guarantee. Owner must select or reject the final charging policy in MR-02 before implementation.
+
+---
+
+### MR-06 — Battery degradation cost basis and calibration (Medium)
+
+- E-12 applies `C^deg` to AC-side throughput `P^charge + P^discharge` times `Δt`, consistent with the approved provisional basis D-09.
+- `C^deg = 0` in the illustrative configuration is for initial technical tests only; it is not evidence that cycling costs nothing.
+- Non-zero degradation cost calibration, battery replacement/warranty basis and whether throughput should be AC-side or internal-side remain engineering decisions.
+
+**Recommendation:** Keep the formula basis as documented until calibration is approved; include sensitivity tests for zero and non-zero `C^deg`; do not present `C^deg = 0` as an actual economic assumption.
+
+---
+
+### MR-07 — Terminal SOC schema and feasibility (Medium; provisional)
+
+- E-11 supports cyclic, minimum and target policies; the YAML schema keys are accepted provisionally (D-04).
+- Cyclic SOC (`SOC_24 = E^0`) is recommended as the baseline subject to feasibility testing; if the battery is disabled, terminal SOC constraints are not applied (D-06).
+- Policy B/C reachability can be infeasible due to available PV, charge power, SOC bounds and horizon; the model must report infeasibility rather than relax the policy.
+- The documented schema should explicitly state whether non-cyclic policy fields with `battery.enabled: false` are rejected or ignored; currently they are not applied, but validation behavior should be explicit.
+
+**Recommendation:** Confirm the terminal SOC policy behavior when disabled; retain no-default rule; test cyclic, minimum, target and unreachable terminal SOC cases.
+
+---
+
+### MR-08 — Tariff and demand charges (Medium; scope boundary)
+
+- E-12 uses an energy-only hourly tariff `C^grid_t` in RM/kWh.
+- Demand charges, fixed charges, taxes and other billing components are excluded; complex time-of-use billing structures are not modeled unless separately approved.
+- Negative tariffs are rejected in V1 (D-11).
+- Hourly tariff variation is supported by the input column and can be used for synthetic time-of-use test profiles, but it does not represent a verified utility tariff or demand-charge calculation.
+
+**Recommendation:** Confirm demand charges remain excluded from V1 objective; if included later, define new variables/constraints and update objective and tests via change control.
+
+---
+
+### MR-09 — Grid import capacity sufficiency (Medium; data-dependent)
+
+- E-08 bounds grid import; if `P^grid,max` is insufficient to serve load after PV and battery discharge, the model becomes infeasible by design.
+- The illustrative sample in `docs/05-input-dataset-specification.md` has a maximum load below the illustrative grid limit, but this is synthetic/illustrative and does not verify any actual building.
+- No artificial load shedding is permitted without explicit approval and documented interpretation.
+
+**Recommendation:** Keep infeasibility reporting explicit; include grid-limit-reached/infeasible test scenarios; obtain actual verified grid limit before real-data use.
+
+---
+
+### MR-10 — Verification coverage additions (Low/Medium)
+
+The validation requirements in §12 of the model are appropriate but should explicitly include, after any approved model update:
+
+- Check of the solar charging allocation equality `P^charge_t = P^PV,charge_t` where applicable.
+- Check that E-02 (or approved corrected balance) and E-01 pass simultaneously in independent verification.
+- Check that `battery.enabled: false` yields zero battery flows, `null` SOC/SOC%, no terminal SOC battery constraint, and no interpretation as SOC 0.
+- Check that Stage 2 does not run when ε is unset and residual validation does not pass when τ is unset.
+- Check that objective/cost is independently recalculated and compared to the model objective (including degradation cost when non-zero).
+
+---
+
+### MR-11 — Parameter mapping ambiguities (Medium)
+
+- `max_ac_output_kw` in `docs/05-input-dataset-specification.md` maps conceptually to `P^PV,max` in `docs/04` §8.9; the mapping should be explicit and remain `null` until verified.
+- `P^BESS,charge,max` and `P^BESS,discharge,max` in §8.10 are not separately defined in the parameter table/YAML; clarify whether they are distinct from `P^charge,max`/`P^discharge,max` and how they map to configuration.
+- Battery power limits and efficiency values must be documented as AC-side or DC-side only when the physical topology is verified.
+
+**Recommendation:** Add explicit mapping/definition only after owner approval; do not enable ambiguous constraints in implementation.
+
+---
+
+### MR-12 — Tolerance governance (Medium; provisional)
+
+- ε is the Stage 2 objective tolerance in RM; τ is the validation residual tolerance in kW; solver feasibility tolerance is separate with solver-defined semantics/units (D-05).
+- No numeric values are set; no hidden defaults are allowed.
+- Stage 2 must not run when ε is unset; validation must not report pass when τ is unset.
+- Cost validation compares independently recalculated costs; if a tolerance is required for that comparison, define it explicitly in RM in a later approved configuration decision rather than reusing τ (kW).
+
+**Recommendation:** Retain separate keys and blocking behavior; define cost-validation comparison policy before implementation.
+
+---
+
+## 7. Required Roadmap Phase 05 Model Considerations
+
+| Required consideration | Finding / answer |
+|---|---|
+| PV and battery power variables use consistent measurement boundaries? | **Conditional:** all model variables use the temporary common AC boundary; physical DC/AC boundaries and efficiency paths are unverified. MR-01 must be resolved for algebraic consistency. |
+| Inverter constraints reflect proposed electrical topology? | **No verified topology exists.** E-09/E-10 remain optional/inactive; do not assume a shared inverter. |
+| Solar priority explicitly represented or only encouraged by objective? | **Not a hard constraint.** Cost objective encourages PV use; Stage 2 minimizes PV curtailment subject to primary cost tolerance. Solar Allocation allows grid import while PV is allocated to charging. |
+| Battery degradation cost calibrated or temporarily zero? | **Temporarily zero illustrative value only; not calibrated.** AC throughput basis retained provisionally; non-zero calibration pending. |
+| Cyclic terminal SOC appropriate for selected simulation? | **Recommended baseline subject to feasibility testing.** Not universally appropriate; target/min policies and disabled-battery interaction must be configured explicitly. |
+| Grid import capacity sufficient for modeled building load? | **Cannot verify for actual building.** Illustrative sample load is below illustrative limit, but actual limit/data unknown; infeasibility must be reported clearly. |
+| Demand charges excluded from current objective? | **Yes.** E-12 is energy-only hourly tariff; demand/fixed charges, taxes and complex tariff structures are excluded unless later approved. |
+
+---
+
+## 8. Phase 05 Comparison: Solar Allocation Charging vs Solar Surplus Charging
+
+### 8.1 Solar Allocation Charging (current formulation)
+
+- **Definition:** Current E-03 `P^charge_t = P^PV,charge_t` combined with PV allocation E-01 and balance E-02 (to be corrected per MR-01).
+- **Nature:** Accounting allocation of available PV energy to battery charging; not a physical trace of electrons.
+- **Key behavior:** Grid import may serve building demand while available PV is allocated to battery charging. The model does not guarantee that charging occurs only from PV surplus after building load is served.
+- **Feasible charging conditions:** Battery can be assigned PV allocation whenever available PV exists (subject to allocation, power limits, SOC, terminal SOC, objective and Stage 2). Under time-varying tariffs this may create an apparent arbitrage where PV is assigned to charging while grid serves load.
+- **Strengths:** Simple linear constraint compatible with the current MILP; transparent accounting; avoids unverified physical topology assumptions; matches current architecture boundary as a temporary model.
+- **Risks:** "Solar-only charging" phrase can be misunderstood as physical guarantee; potential tariff arbitrage; grid import while charging; requires explicit limitation documentation (already recorded in D-07/model §8.3).
+
+### 8.2 Solar Surplus Charging (alternative interpretation)
+
+- **Definition under review:** Battery charging permitted only from PV power remaining after serving building demand; exact linear constraints have **not** been finalized or approved.
+- **Key behavior:** If PV availability is less than or equal to building load, battery charging from PV would be restricted; charging would occur only during PV surplus conditions, subject to battery room and limits. A possible linear direction must explicitly define how PV serves load first and how grid import/discharge interact; it must be drafted and reviewed before adoption.
+- **Strengths:** Closer to a literal "charge only from PV surplus" operating rule; reduces accounting arbitrage where PV is assigned to charging while load is served by grid.
+- **Risks/costs:** Narrower feasible set; may reduce battery flexibility and increase curtailment when surplus cannot be absorbed; may make terminal SOC targets infeasible; exact mathematical encoding may require additional constraints or variables and must remain linear; may change objective outcomes and tests; requires owner approval and model/document update.
+
+### 8.3 Comparison summary
+
+| Criterion | Solar Allocation Charging (current) | Solar Surplus Charging (candidate) |
+|---|---|---|
+| Mathematical formulation | E-03 `P_charge = P_PV,charge` with E-01 and corrected E-02 | Not yet finalized; must define surplus/priority constraints explicitly |
+| Physical meaning | Accounting allocation only | Intended to reflect charging from PV surplus after load |
+| Grid import while charging | Allowed by accounting; may occur | Intended to be restricted by surplus condition |
+| Tariff arbitrage risk | Present under time-varying tariffs | Reduced if strictly encoded |
+| PV-surplus guarantee | No | Intended yes, subject to approved formulation |
+| Feasible set | Broader | Narrower |
+| Impact on terminal SOC feasibility | More flexible | Potentially more infeasible |
+| Implementation impact | Current equations retained | Requires new constraints/variables and test updates after approval |
+| Status | Current formulation documented with limitation; final policy pending | Under evaluation; no formula changed now |
+
+### 8.4 Phase 05 conclusion and recommendation
+
+- The structural comparison is complete; **no final charging policy is selected in this review** and no formula is changed.
+- The project owner must decide between:
+  1. **Retain Solar Allocation Charging** for V1 with its documented limitation as an accounting allocation, explicit tests for grid-import-while-charging/tariff behavior, and no claim of physical topology or guaranteed PV-surplus charging; or
+  2. **Adopt a defined Solar Surplus Charging formulation**, after a separate formula proposal, Phase 05 re-review, specification update and approval.
+- If a numerical comparison is required before final policy selection, it should be performed using approved synthetic profiles after Phase 06/08 model implementation; it is not possible to produce a valid numerical dispatch comparison in Phase 05 because no implementation, dataset or solver environment exists and no code should be created in this phase.
+- Until a decision is recorded, E-03 remains the current documented formulation with the limitation and status **Pending Engineering Validation**.
+
+---
+
+## 9. Approved Assumptions Used as Review Basis
+
+The following assumptions are already approved in the project documents and are not new engineering assumptions introduced by this review:
+
+| ID | Approved assumption | Source |
+|---|---|---|
+| AA-01 | V1 scope includes solar PV, BESS, grid import and building electrical load only; CHP, thermal systems, boilers, grid export, AI forecasting, real-time control and multi-building optimization are excluded. | `AGENTS.md` §4; `docs/scope-and-exclusions.md` |
+| AA-02 | V1 is an offline/scheduled hourly optimizer using supplied input data with a 24-hour daily horizon and 1-hour intervals; it is not a real-time controller. | `docs/04` §2.3, §4; `docs/05` §3.3; `docs/scope-and-exclusions.md` |
+| AA-03 | Grid operation is import-only; grid export is disabled and negative tariffs are rejected in V1. | `docs/04` §2.3, §8.8; `docs/05` §6.4; D-11 |
+| AA-04 | Battery SOC is represented as stored energy in kWh; nominal battery capacity is the SOC% reporting denominator and is distinct from the permitted operating range. | `docs/04` §5.2, §8.5; D-10 |
+| AA-05 | Illustrative equipment/configuration values are synthetic/development values only, not actual building or equipment specifications; actual data requires project owner approval. | `AGENTS.md` §2.2, §6.3; Roadmap §3.2 |
+| AA-06 | Available PV input is defined at the stated AC modeling boundary; installed capacity in kWp must not be substituted directly for hourly kW output. | `docs/04` §3; `docs/05` §3.1, §6.3 |
+| AA-07 | The existing reference sketch is reference material only; CHP shown there is a V2/future concept. | D-14 / INV-13; `docs/architecture/system-architecture.md` |
+| AA-08 | Dependency/toolchain pinning, `.gitignore` and HiGHS installation are planned for later phases; no dependency is installed in Phase 05. | D-16 / INV-14 |
+| AA-09 | Illustrative/synthetic datasets must be clearly labelled and never presented as measured building performance. | `AGENTS.md` §6.2; `docs/05` §7 |
+
+---
+
+## 10. Provisional and Pending Items (Not Approved as Final Engineering Specifications)
+
+The following remain unresolved and must not be treated as final engineering requirements:
+
+| Item | Current status | Related decision |
+|---|---|---|
+| Terminal SOC schema values and disabled-battery validation handling | Provisional | D-04 / INV-03 |
+| ε, τ and solver tolerance values; no hidden defaults | Provisional | D-05 / INV-04 |
+| Disabled-battery behavior details and output semantics | Provisional | D-06 / INV-05 |
+| Solar Allocation vs Solar Surplus final policy | Pending Engineering Validation / owner decision | D-07 / INV-06 |
+| Physical topology, inverter arrangement, measurement boundary and efficiency scope | Pending Engineering Validation | D-08 / INV-07 |
+| Degradation cost AC basis retained; non-zero calibration | Provisional | D-09 / INV-08 |
+| Actual tariff, demand charges and billing components | Open / requires verified data | ASM-009 |
+| Actual building/equipment data | Open / requires approval | ASM-007 |
+
+---
+
+## 11. Validation Requirement Recommendations
+
+Before implementation is considered complete, validation should verify at minimum:
+
+1. E-01 PV allocation balance and non-negativity for every interval.
+2. Approved E-02 electrical balance (corrected per MR-01 if approved) within τ; if τ is unset validation cannot pass.
+3. E-03 solar charging equality where applicable under the selected policy.
+4. SOC equation, initial SOC, SOC bounds and terminal SOC policy for enabled battery.
+5. Charge/discharge power bounds and exclusive operating mode.
+6. Grid import limits and zero grid export.
+7. Independent recalculation of grid cost and degradation cost and comparison with the objective.
+8. Stage 2 curtailment objective and no execution when ε is unset.
+9. Disabled-battery behavior: zero flows, `null` SOC/SOC%, no terminal SOC constraint, no SOC-0 interpretation.
+10. Infeasibility cases: grid limit insufficient, unreachable terminal SOC, invalid SOC/config, unavailable solver.
+11. Scenario profiles required by Roadmap Phase 12 and the six planned synthetic profiles (Phase 06 planning): solar surplus charging, solar deficit discharging, SOC limits, battery power limits, time-of-use tariff and battery disabled.
+12. All numerical tolerances configured explicitly with correct units; no hidden defaults.
+
+These are recommendations for update after project owner approval; no test code or model changes were created in Phase 05.
+
+---
+
+## 12. Decisions Requiring Project Owner Approval
+
+| Decision ID | Decision required | Recommendation / impact |
+|---|---|---|
+| D-MR-01 | Approve correction of electrical energy balance E-02 to include `P^PV,charge_t` on the supply side (or reject/adopt an alternative boundary after separate review). | **Recommended Option 1** in MR-01. Required before updating `docs/04` and before any optimization implementation. Affects variables/constraints, objective/dispatch, SOC, validation tests and implementation modules. |
+| D-MR-02 | Select final V1 battery charging policy: retain Solar Allocation Charging with documented limitation or adopt a separate approved Solar Surplus Charging formulation. | No formula change now. Decision required before final model update/implementation; impacts feasibility, cost behavior, tests and documentation. |
+| D-MR-03 | Confirm terminal SOC policy behavior and disabled-battery interaction; retain provisional schema and no-default rules. | Finalize validation rules and update model/config spec only after approval. |
+| D-MR-04 | Confirm tolerance governance and define any cost-validation tolerance policy; do not set numeric values without justification. | Preserve ε (RM), τ (kW) and solver tolerance separation; no hidden defaults. |
+| D-MR-05 | Confirm degradation cost AC throughput basis, zero-test-only meaning and later calibration requirements. | Retain basis; non-zero value requires engineering validation. |
+| D-MR-06 | Confirm topology-dependent inverter constraints remain inactive until verified topology/equipment information is available; clarify parameter mappings. | Do not activate E-09/E-10 without verified specs; no shared-inverter assumption. |
+| D-MR-07 | Confirm demand charges/fixed charges/taxes remain excluded from V1 objective and how actual tariff data will be validated. | Energy-only hourly tariff for V1; separate future approval for demand charges. |
+| D-MR-08 | Approve updates to `docs/04-optimization-model.md` only after D-MR-01 and D-MR-02 are resolved. | **No updates to `docs/04` applied in Phase 05.** |
+
+---
+
+## 13. Phase 05 Status and Deliverables
+
+- **Review report:** this document (`docs/mathematical-model-review.md`).
+- **Mathematical equation reference:** §5 of this document.
+- **Approved assumptions list:** §9 of this document.
+- **Updated model specification:** **Not applied** — `docs/04-optimization-model.md` remains unchanged pending project owner approval of MR-01 and decisions D-MR-01 to D-MR-08.
+- **Implementation/tests:** None created or run in Phase 05.
+- **Formula changes:** None applied.
+- **Status:** Pending Review — awaiting project owner decisions and approval.
+
+No source code, dataset, configuration, dependency or Git commit/push was produced or performed in Phase 05.
