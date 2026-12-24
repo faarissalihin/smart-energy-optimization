@@ -204,6 +204,7 @@ output:
 - Efficiency values must be between 0 and 1, excluding zero.
 - `degradation_cost_rm_per_kwh` is an estimated cost per kWh of AC-side battery throughput under the current formula. A value of `0.0` is for initial technical tests only and is not evidence that battery cycling has no cost (INV-08).
 - When `battery.enabled: false`, battery flows are zero, SOC and SOC% are reported as `null`, and battery terminal SOC constraints are not applied (INV-05; see model §8.12). Reports and dashboard must not interpret disabled battery as SOC zero or `null` as 0% SOC.
+- Solar-only charging note: the current model uses Solar Allocation Charging (`P_charge = P_PV_charge`) as an accounting allocation of available PV energy. It does not physically trace electrons, guarantee charging from PV surplus after serving building demand, or establish a verified physical charging topology; grid import may serve load while PV is allocated to charging. Compare with Solar Surplus Charging in Phase 05 before selecting the final V1 policy (see model §8.3; D-07 / INV-06).
 
 **Grid**
 

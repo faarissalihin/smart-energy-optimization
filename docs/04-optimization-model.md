@@ -62,7 +62,7 @@ These may be considered in future versions.
 | Time interval | 1 hour |
 | Number of intervals | 24 |
 | Solar operation | Self-consumption |
-| Battery charging source | Solar PV only |
+| Battery charging source | Solar PV only (current Solar Allocation Charging accounting constraint; see §8.3 modeling limitation) |
 | Grid operation | Import only |
 | Grid export | Disabled |
 | CHP | Excluded |
@@ -287,19 +287,21 @@ This equation ensures that electricity supplied equals electricity consumed at t
 
 ### 8.3 Solar-only battery charging
 
-V1 permits battery charging from solar PV only.
+Under the current formulation, battery charging is allocated only from solar PV power.
 
 \[
 P^{charge}_t=P^{PV,charge}_t
 \]
 
-This prevents grid electricity from being used to charge the battery in V1.
+This constraint enforces the current accounting allocation `P_charge = P_PV_charge`; it does not physically prevent grid import from serving building demand while available PV is allocated to battery charging (see the modeling limitation below).
 
 This formulation assumes that both variables are measured at the same AC-side boundary.
 
 If the actual equipment uses a DC-coupled or hybrid inverter topology, the conversion path and losses must be reviewed before implementation.
 
 **Phase 05 comparison required (INV-06):** The current equation represents **Solar Allocation Charging**, where PV power is allocated to battery charging up to the available PV allocation. An alternative interpretation, **Solar Surplus Charging**, would permit battery charging only from PV remaining after serving building load. Both interpretations must be compared in Phase 05, including effects under time-varying tariffs. The current formulation is unchanged pending that review and project owner approval.
+
+**Modeling limitation — Solar Allocation Charging:** The current formulation is an accounting allocation of available PV energy to battery charging. It does not physically trace individual electrons or guarantee that battery charging occurs only from PV surplus after serving building demand. Under this formulation, grid import may serve building demand while available PV is allocated to battery charging. The phrase "solar-only charging" therefore describes the current model allocation constraint, not a verified physical charging topology or guaranteed solar-surplus operating strategy. This behavior must be evaluated against Solar Surplus Charging during Phase 05 before the final V1 charging policy is selected.
 
 ### 8.4 Battery state-of-charge equation
 

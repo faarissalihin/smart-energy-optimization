@@ -2,7 +2,7 @@
 
 **Document:** `docs/scope-and-exclusions.md`  
 **Phase:** 02 — Requirements and Scope Definition  
-**Status:** Draft — Pending project owner review  
+**Status:** Approved by project owner on 2026-12-24  
 **Date:** 2026-12-24  
 **Related documents:** `docs/requirements.md`, `docs/functional-requirements.md`, `docs/non-functional-requirements.md`, `docs/decision-log.md`, `PROJECT-ROADMAP.md`, `AGENTS.md`
 
@@ -68,7 +68,7 @@ Requirements for this scope are detailed in `docs/functional-requirements.md` an
 The following current modeling conventions remain subject to the recorded decision statuses:
 
 - All electrical power variables are modeled at a common AC bus as a **temporary mathematical assumption**, not a verified physical topology (D-08 / ASM-001).
-- Current battery charging formulation is **Solar Allocation Charging** (`P_charge = P_PV_charge`); **Solar Surplus Charging** must be compared in Phase 05 before any formula change (D-07 / ASM-002).
+- Current battery charging formulation is **Solar Allocation Charging** (`P_charge = P_PV_charge`). It is an accounting allocation of available PV to battery charging; it does not physically trace electrons or guarantee charging only from PV surplus, and grid import may serve building demand while PV is allocated to charging. "Solar-only charging" describes this allocation constraint, not a verified physical topology or guaranteed solar-surplus strategy. **Solar Surplus Charging** must be compared in Phase 05 before selecting the final V1 policy or changing any formula (D-07 / ASM-002).
 - Terminal SOC policy names and schema are provisional; no engineering values are fixed (D-04 / ASM-003).
 - Tolerances ε (RM), τ (kW) and solver feasibility tolerance are separate; no numeric values or hidden defaults are fixed (D-05 / ASM-004).
 - Disabled-battery behavior is provisional: zero flows, `null` SOC/SOC%, no terminal SOC constraint; reports/dashboard must not show SOC 0 (D-06 / ASM-005).
@@ -95,7 +95,7 @@ The following are explicitly excluded from V1 unless the project owner approves 
 | Demand response and electricity-market participation | Outside V1 scope |
 | Multi-building optimization | Outside V1 scope |
 | Artificial load shedding | Not allowed without explicit approval and documented interpretation |
-| Battery charging from grid electricity | V1 permits solar-only charging according to the approved formulation; current convention requires Phase 05 comparison before change |
+| Direct grid-to-battery charging source | V1 has no direct grid-charging source variable; however Solar Allocation Charging is an accounting allocation and does not physically prevent grid import serving load while PV is allocated to battery charging. Final V1 charging policy requires Phase 05 comparison |
 | Demand charges, fixed charges, taxes and other billing components | Excluded from current energy-only objective; require verified billing rules before inclusion |
 | Guaranteed real-world savings or payback claims | Not supported without validated baseline, cost and equipment assumptions and owner approval |
 | Real-time deployment or construction-ready electrical drawings | Outside V1 software/documentation scope; require qualified engineering review |
@@ -157,7 +157,7 @@ The open assumptions and provisional decisions are defined in `docs/requirements
 - Provisional: terminal SOC schema, tolerances, disabled-battery behavior, degradation-cost basis.
 - Pending Engineering Validation: AC/DC topology and measurement boundary, common AC bus assumption, Solar Allocation Charging vs Solar Surplus Charging comparison, actual tariff/billing verification.
 - Planned for Later Phase: dependency/toolchain pinning, `.gitignore`, HiGHS installation.
-- Pending Owner Confirmation: stakeholder role definitions and Phase 02 approval.
+- Phase 02 scope was approved on 2026-12-24; actual stakeholder/operational appointments are not assumed.
 
 No provisional or pending item may be silently converted into a fixed engineering assumption during later phases.
 
@@ -175,5 +175,5 @@ No provisional or pending item may be silently converted into a fixed engineerin
 
 ## 9. Approval Status
 
-**Status:** Draft — Pending project owner review and approval.  
-No Phase 02 scope decision is final until the Project Owner accepts the Phase 02 deliverables.
+**Status:** Approved by project owner on 2026-12-24.  
+The V1 scope and exclusions in this document are accepted as the basis for Phase 03 and later phases. Future scope changes remain subject to the change-control process in §8.

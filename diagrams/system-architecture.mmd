@@ -1,0 +1,51 @@
+%% V1 logical/reference system architecture — provisional; common AC bus is a temporary mathematical assumption.
+%% Not a verified physical design or construction-ready electrical drawing.
+%% Inverter topology is not selected; no shared or separate inverter arrangement is assumed.
+%% Current Solar Allocation Charging is an accounting allocation of PV to battery charging, not a
+%% physical electron trace or guaranteed PV-surplus strategy; grid import may serve load while PV
+%% is allocated to charging. Compare with Solar Surplus Charging in Phase 05.
+flowchart TB
+  subgraph INPUT["Inputs and configuration"]
+    CSV["Hourly CSV<br/>timestamp, building_load_kw,<br/>pv_available_kw, grid_tariff_rm_per_kwh"]
+    CFG["Local YAML configuration<br/>config/system_config.yaml<br/>from system_config.example.yaml"]
+  end
+
+  subgraph ENERGY["V1 logical/reference energy architecture — not a verified physical design"]
+    PV["Solar PV system<br/>pv_available_kw at AC modeling boundary<br/>DC/AC conversion boundary and inverter topology unverified"]
+
+    subgraph ALLOC["PV allocation accounting — mathematical allocation, not verified physical electricity flow"]
+      PVAVAIL["Available PV<br/>pv_available_kw"] --> SPLIT{"Accounting split"}
+      SPLIT --> PVLOAD["PV to building<br/>pv_to_load_kw"]
+      SPLIT --> PVBATT["PV allocated to battery<br/>pv_to_battery_kw"]
+      SPLIT --> CURT["PV curtailed<br/>pv_curtailed_kw"]
+    end
+
+    PV -.->|logical model availability input| PVAVAIL
+    BESS["Battery Energy Storage System<br/>SOC in kWh, charge/discharge limits<br/>conversion topology and AC/DC boundary unverified"]
+    BUS(("Common AC modeling boundary<br/>temporary mathematical assumption — not verified physical bus"))
+    GRID["Utility grid connection<br/>import only; export disabled<br/>actual connection not specified"]
+    LOAD["Building electrical load<br/>hourly exogenous demand"]
+
+    PVLOAD -->|pv_to_load_kw| BUS
+    BESS -->|battery_discharge_kw| BUS
+    GRID -->|grid_import_kw| BUS
+    BUS -->|building_load_kw| LOAD
+    BUS -->|battery_charge_kw<br/>electrical balance| BESS
+    PVBATT -.->|accounting constraint (current)<br/>P_charge = P_PV_charge<br/>not verified physical electrical path| BESS
+
+    LIMIT["Modeling limitation<br/>Solar Allocation Charging is an accounting allocation only;<br/>it does not guarantee PV-surplus charging or verified physical topology.<br/>Grid import may serve load while PV is allocated to charging.<br/>Compare with Solar Surplus Charging in Phase 05."]
+    INVNOTE["Inverter topology disclaimer<br/>no shared or separate inverter arrangement is assumed;<br/>topology-dependent inverter constraints remain inactive<br/>until verified topology and equipment specifications exist."]
+  end
+
+  subgraph MODEL["Offline V1 optimization and verification"]
+    OPT["Pyomo MILP model<br/>configured solver (HiGHS preferred)"]
+    VER["Post-solve model verification"]
+    OUT["Interval CSV + daily JSON summary<br/>_YYYYMMDD_HHMMSS_run_id"]
+    NOTE["Offline scheduled calculation only<br/>no real-time control or actuation"]
+  end
+
+  CSV -.-> OPT
+  CFG -.-> OPT
+  OPT --> VER
+  VER --> OUT
+  OPT -.-> NOTE

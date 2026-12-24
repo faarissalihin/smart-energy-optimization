@@ -1,7 +1,7 @@
 # Project Status
 
 **Last updated:** 2026-12-24  
-**Current phase:** Phase 02 — Requirements and Scope Definition (Pending Review; Phase 03 not started)  
+**Current phase:** Phase 03 — Logical/Reference Architecture accepted (2026-12-24); Phase 04 awaiting approval  
 **Assessment document:** `docs/project-inventory.md`  
 **Decision log:** `docs/decision-log.md`
 
@@ -12,8 +12,8 @@
 | Phase | Name | Status | Completion | Notes |
 |---|---|---|---:|---|
 | 01 | Project Discovery | Completed | 100% | Inventory, status and decision log created; documentation alignment completed; accepted by project owner 2026-12-24 |
-| 02 | Requirements | Pending Review | 100% | Requirements and scope documents created; awaiting project owner approval; Phase 03 not started |
-| 03 | System Architecture | Not Started | 0% | |
+| 02 | Requirements | Completed | 100% | Requirements and scope documents accepted by project owner 2026-12-24 |
+| 03 | System Architecture | Completed | 100% | Logical/Reference Architecture accepted 2026-12-24; physical engineering architecture not verified; Phase 04 not started |
 | 04 | Building Illustration | Not Started | 0% | Reference sketch retained as reference only; not an engineering drawing |
 | 05 | Mathematical Model Review | Not Started | 0% | Includes comparison of Solar Allocation Charging vs Solar Surplus Charging |
 | 06 | Dataset Preparation | Not Started | 0% | Six additional synthetic profiles accepted as planning only; no datasets generated |
@@ -141,15 +141,17 @@ Files modified in this follow-up: `PROJECT-ROADMAP.md`, `AGENTS.md`, `README.md`
 
 Tests executed: none (documentation-only changes; no automated tests exist). Test results: 0 passed, 0 failed, 0 skipped (not applicable).
 
-Remaining pending decisions are listed in `docs/decision-log.md` §4. **Project owner acceptance:** Phase 01 is **Completed** (accepted 2026-12-24). Phase 02 is **Pending Review — awaiting approval** (see §4). Phase 03 has not started.
+Remaining pending decisions are listed in `docs/decision-log.md` §4. **Project owner acceptance:** Phase 01, Phase 02 and Phase 03 are **Completed** (accepted 2026-12-24). Phase 03 acceptance is for Logical/Reference Architecture only; physical engineering architecture remains unverified. Phase 04 has not started and awaits approval.
 
 ---
 
 ## 4. Phase 02 Completion Report
 
+> **Historical delivery record:** Prepared while Pending Review; accepted by the project owner on 2026-12-24. Requirement statuses were updated from `Proposed` to `Approved` upon acceptance.
+
 **Phase Number:** 02  
 **Phase Name:** Requirements and Scope Definition  
-**Status:** Pending Review — awaiting project owner approval
+**Status:** Completed — accepted by project owner on 2026-12-24
 
 ### 1. Work Completed
 
@@ -206,23 +208,102 @@ No automated tests exist in the repository and none were executed. Documentation
 
 ### 8. Outstanding Issues
 
-- All requirements are `Proposed` until owner approval.
+- At Phase 02 submission all requirements were `Proposed`; after project owner acceptance on 2026-12-24 they were marked `Approved`.
 - ASM-001 to ASM-012 remain open/provisional/pending as recorded in `docs/requirements.md` §7 and `docs/decision-log.md`.
 - No automated verification exists until later implementation phases; requirements map verification to those phases.
 
 ### 9. Human Approval Required
 
-- Approve `docs/requirements.md`, `docs/functional-requirements.md`, `docs/non-functional-requirements.md` and `docs/scope-and-exclusions.md`.
-- Confirm stakeholder roles, priority/status vocabulary, requirement completeness and treatment of ASM-001 to ASM-012.
-- Approve starting Phase 03 — Energy System Architecture only after Phase 02 acceptance.
+- Phase 02 deliverables were accepted by the project owner on 2026-12-24; Phase 03 was subsequently started and is pending review.
+- Confirm stakeholder roles, priority/status vocabulary, requirement completeness and treatment of ASM-001 to ASM-012 as they reach dependent phases.
+- Approve starting Phase 04 only after Phase 03 acceptance.
 
 ### 10. Recommended Next Phase
 
-**Phase 03 — Energy System Architecture**, after project owner approval of Phase 02. Phase 03 depends on the V1 scope and requirements and must remain consistent with the V1 mathematical model; no Phase 03 work has started.
+**Phase 03 — Energy System Architecture** was started after Phase 02 acceptance and was accepted as Logical/Reference Architecture on 2026-12-24 (see §5). Phase 04 has not started.
 
 ---
 
-## 5. Development Checklist
+## 5. Phase 03 Completion Report
+
+**Phase Number:** 03  
+**Phase Name:** Energy System Architecture  
+**Status:** Completed — Logical/Reference Architecture accepted by project owner on 2026-12-24; Physical Engineering Architecture not verified
+
+### 1. Work Completed
+
+- Reviewed the approved Phase 02 requirements, V1 scope and exclusions, decision log and V1 mathematical model.
+- Created a logical/reference V1 energy architecture covering building load–PV relationship, BESS arrangement, grid connection, electrical energy flows, AC/DC modeling boundary, inverter arrangement status and logical measurement points.
+- Documented explicitly that the common AC bus is a temporary mathematical modeling assumption and that no physical topology, inverter arrangement, equipment rating, meter location or building layout is assumed.
+- Listed the verified engineering information required before physical topology, measurement boundaries or active inverter constraints can be approved.
+- Created two Mermaid diagrams: system architecture and energy flow, aligned with the V1 model equations and decision-log constraints.
+- Checked consistency with `docs/04-optimization-model.md`, `docs/05-input-dataset-specification.md`, `docs/decision-log.md` and the excluded-features scope.
+- Recorded the Solar Allocation Charging modeling limitation: it is an accounting allocation of PV to battery charging, does not physically trace electrons or guarantee charging from PV surplus, and grid import may serve building demand while PV is allocated to charging. "Solar-only charging" describes the current allocation constraint, not verified topology or a guaranteed solar-surplus strategy. Phase 05 comparison with Solar Surplus Charging remains required before final V1 policy selection.
+- Did not modify mathematical formulas, create code/datasets/configuration, install dependencies or perform Git commit/push.
+
+### 2. Files Created
+
+| File | Purpose |
+|---|---|
+| `docs/architecture/system-architecture.md` | V1 logical energy system architecture, boundaries, flows, measurement points and open engineering information |
+| `diagrams/system-architecture.mmd` | Conceptual V1 logical system architecture Mermaid diagram |
+| `diagrams/energy-flow.mmd` | Conceptual V1 electrical energy flow and PV allocation Mermaid diagram |
+
+### 3. Files Modified
+
+- `docs/project-status.md` — Phase 02 acceptance recorded; Phase 03 status, completion report and checklist added.
+- `PROJECT-ROADMAP.md` — status table updated for Phase 02 Completed and Phase 03 Pending Review.
+- `docs/decision-log.md` — phase status notes updated.
+- `docs/project-inventory.md` — Phase 02 acceptance and Phase 03 deliverables recorded.
+- `docs/requirements.md`, `docs/functional-requirements.md`, `docs/non-functional-requirements.md`, `docs/scope-and-exclusions.md` — Phase 02 status marked approved per project owner continuation; Solar Allocation Charging limitation recorded in ASM-002/FR-016 and scope.
+- `docs/04-optimization-model.md`, `docs/05-input-dataset-specification.md`, `docs/decision-log.md`, `docs/architecture/system-architecture.md`, `diagrams/system-architecture.mmd`, `diagrams/energy-flow.mmd` — Solar Allocation Charging modeling limitation recorded without formula change.
+
+### 4. Tests Executed
+
+No automated tests exist in the repository and none were executed. Documentation and Mermaid diagram consistency were reviewed manually against the V1 model equations and decision-log rules. No Mermaid renderer or code test was run.
+
+### 5. Test Results
+
+- Passed: 0
+- Failed: 0
+- Skipped: 0
+- Not applicable: documentation/design phase; no code exists
+
+### 6. Technical Decisions
+
+- Treated the architecture as a **logical/reference V1 architecture**, not a verified physical design or construction-ready drawing.
+- Used the common AC bus as the temporary modeling boundary only, consistent with D-08/INV-07.
+- Did not assume a shared inverter or select a specific inverter topology; topology-dependent inverter constraints remain inactive.
+- Documented logical measurement points and left physical meter locations/boundaries unverified.
+- Kept Solar Allocation Charging as the current formulation and recorded the Phase 05 comparison with Solar Surplus Charging (D-07/INV-06).
+
+### 7. Assumptions
+
+- No actual building layout, equipment location, equipment capacity, inverter topology, electrical single-line diagram or meter identity is assumed.
+- Illustrative values remain illustrative/synthetic only.
+- Existing provisional decisions remain provisional/pending under `docs/decision-log.md`.
+- Diagrams are conceptual/logical Mermaid diagrams only.
+
+### 8. Outstanding Issues
+
+- Physical AC/DC topology, inverter arrangement, measurement boundaries, efficiency scope and equipment ratings require verified engineering information (ASM-001, ASM-008, D-08/INV-07).
+- Solar Allocation Charging vs Solar Surplus Charging comparison remains required in Phase 05 (ASM-002, D-07/INV-06).
+- Terminal SOC schema, tolerance values, disabled-battery details and degradation calibration remain provisional (D-04–D-06, D-09).
+- Phase 03 Logical/Reference Architecture was accepted by the project owner on 2026-12-24; physical engineering architecture remains unverified (topology, inverter arrangement, measurement boundaries, equipment ratings).
+
+### 9. Human Approval Required
+
+- Phase 03 Logical/Reference Architecture and both diagrams were accepted by the project owner on 2026-12-24.
+- Physical Engineering Architecture verification remains separate and outstanding; it requires verified engineering information listed in §5.3 of the architecture document.
+- Approve starting Phase 04 — Conceptual Building Illustration.
+
+### 10. Recommended Next Phase
+
+**Phase 04 — Conceptual Building Illustration**, pending project owner approval to start. The existing reference sketch remains reference material only and must not be treated as an engineering drawing or evidence of installed equipment. No Phase 04 work has started.
+
+---
+
+## 6. Development Checklist
 
 ### Phase 01 — Completed Deliverables (accepted 2026-12-24)
 
@@ -241,20 +322,27 @@ No automated tests exist in the repository and none were executed. Documentation
 - [x] Human approval of Phase 01 report and follow-up alignment (accepted 2026-12-24)
 - [x] Confirm Phase 07 implementation status (INV-11); project owner confirmed no implementation outside known repository; status set to Not Started, D-12 closed
 - [x] Project owner approved start of Phase 02
-- [ ] Project owner approval of Phase 02 deliverables
+- [x] Project owner acceptance of Phase 02 deliverables (2026-12-24)
+- [x] Project owner approved start of Phase 03
 
-### Phase 02 — Deliverables (created; pending approval)
+### Phase 02 — Deliverables (accepted 2026-12-24)
 
-- [x] `docs/requirements.md` created
-- [x] `docs/functional-requirements.md` created (`FR-001` to `FR-040`)
-- [x] `docs/non-functional-requirements.md` created (`NFR-001` to `NFR-023`)
-- [x] `docs/scope-and-exclusions.md` created
-- [ ] Project owner approval of Phase 02 deliverables
-- [ ] Project owner approval to start Phase 03
+- [x] `docs/requirements.md` created and approved
+- [x] `docs/functional-requirements.md` created and approved (`FR-001` to `FR-040`)
+- [x] `docs/non-functional-requirements.md` created and approved (`NFR-001` to `NFR-023`)
+- [x] `docs/scope-and-exclusions.md` created and approved
+- [x] Project owner approval of Phase 02 deliverables
+
+### Phase 03 — Deliverables (accepted 2026-12-24)
+
+- [x] `docs/architecture/system-architecture.md` created and accepted as Logical/Reference Architecture V1
+- [x] `diagrams/system-architecture.mmd` created and accepted
+- [x] `diagrams/energy-flow.mmd` created and accepted
+- [x] Project owner approval of Phase 03 Logical/Reference Architecture deliverables
+- [ ] Project owner approval to start Phase 04
 
 ### Future Phase Deliverables (not started)
 
-- [ ] Phase 03 — Architecture and energy-flow Mermaid diagrams
 - [ ] Phase 04 — Approved conceptual illustration and notes
 - [ ] Phase 05 — Mathematical model review and approved assumptions
 - [ ] Phase 06 — Synthetic datasets, effective YAML config and assumptions

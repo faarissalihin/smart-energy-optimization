@@ -2,7 +2,7 @@
 
 **Document:** `docs/requirements.md`  
 **Phase:** 02 — Requirements and Scope Definition  
-**Status:** Draft — Pending project owner review  
+**Status:** Approved by project owner on 2026-12-24  
 **Date:** 2026-12-24  
 **Related documents:** `PROJECT-ROADMAP.md`, `AGENTS.md`, `docs/04-optimization-model.md`, `docs/05-input-dataset-specification.md`, `docs/decision-log.md`, `docs/scope-and-exclusions.md`, `docs/functional-requirements.md`, `docs/non-functional-requirements.md`
 
@@ -79,7 +79,7 @@ No actual building operator, utility representative, tenant or external stakehol
 | `Superseded` | Replaced by a documented requirement decision |
 | `Rejected` | Not included in the project scope |
 
-All requirements in Phase 02 are currently `Proposed` and require project owner review.
+All Phase 02 requirements were approved by the project owner on 2026-12-24. The `Proposed` status remains available for future requirement changes.
 
 ### 4.4 Verification method conventions
 
@@ -130,7 +130,7 @@ The following items are not approved engineering specifications. They are record
 | ID | Assumption / open item | Status | Source / decision |
 |---|---|---|---|
 | ASM-001 | All power variables are modeled at a common AC bus as a temporary mathematical modeling assumption; it is not a verified physical topology. | Pending Engineering Validation | `docs/04` §3; D-08 / INV-07 |
-| ASM-002 | Current battery charging formulation is Solar Allocation Charging; comparison with Solar Surplus Charging is required in Phase 05 before any formula change. | Pending Engineering Validation | `docs/04` §8.3; D-07 / INV-06 |
+| ASM-002 | Current battery charging formulation is Solar Allocation Charging, an accounting allocation of available PV to battery charging. It does not physically trace electrons or guarantee charging only from PV surplus; grid import may serve building load while PV is allocated to charging. "Solar-only charging" describes the current allocation constraint, not verified physical topology or guaranteed solar-surplus strategy. Comparison with Solar Surplus Charging is required in Phase 05 before selecting the final V1 policy or changing any formula. | Pending Engineering Validation | `docs/04` §8.3; D-07 / INV-06 |
 | ASM-003 | Terminal SOC schema is provisional; no engineering values are fixed. Values must be supplied by approved configuration. | Provisional | `docs/04` §8.11; `docs/05` §5.1–§5.2; D-04 / INV-03 |
 | ASM-004 | ε (RM), τ (kW) and solver feasibility tolerance are separate; no numeric values or hidden defaults are fixed. Stage 2 is blocked without ε and validation cannot pass without τ. | Provisional | `docs/04` §7.2, §12; `docs/05` §5.2; D-05 / INV-04 |
 | ASM-005 | Disabled-battery behavior is provisional: zero flows, null SOC/SOC%, no terminal SOC constraint; reports/dashboard must not show SOC 0. | Provisional | `docs/04` §8.12; `docs/05` §5.2, §8; D-06 / INV-05 |
@@ -139,25 +139,23 @@ The following items are not approved engineering specifications. They are record
 | ASM-008 | Physical topology, AC/DC measurement boundaries, inverter ratings, battery power boundary and efficiency scope are unverified. | Pending Engineering Validation | `docs/04` §3, §8.9–§8.10, §15; D-08 / INV-07 |
 | ASM-009 | Actual electricity tariff, demand charges and other billing components are not verified; V1 uses an energy-only hourly tariff and rejects negative tariffs. | Open — requires verified tariff data before real-data use | `docs/04` §5.3; `docs/05` §6.4; D-11 / INV-10 |
 | ASM-010 | Python dependencies, pinned versions, `.gitignore` and HiGHS installation are planned for later phases; no dependency is installed in Phase 02. | Planned for Later Phase | D-16 / INV-14 |
-| ASM-011 | Stakeholders listed in §3 are functional role descriptions pending owner confirmation; no actual individuals or organizations are assumed. | Open — pending owner confirmation | Phase 02 stakeholder task |
+| ASM-011 | Stakeholders listed in §3 are accepted functional role descriptions; no actual individuals, operational appointments or organizations are assumed. | Approved as functional role descriptions | Phase 02 approval (2026-12-24) |
 | ASM-012 | Six additional synthetic profiles are accepted as Phase 06 planning only; no dataset has been generated and all final synthetic profiles must be clearly labelled and documented. | Approved planning item — datasets not yet generated | D-15 / INV-15; Roadmap Phase 06 |
 
 ---
 
-## 8. Open Questions and Decisions Required
+## 8. Remaining Confirmation Items
 
-The following matters require project owner review during Phase 02 or before affected later phases:
+Phase 02 deliverables were accepted by the project owner on 2026-12-24. The following matters remain subject to later-phase validation or confirmation:
 
-1. Confirm the proposed stakeholder roles in §3.
-2. Confirm the priority and status vocabulary in §4.
-3. Confirm whether any requirements are missing, duplicated or out of scope.
-4. Confirm the treatment of ASM-001 to ASM-012; none may be converted into an engineering specification without the required approval.
-5. Confirm the Phase 02 deliverables before Phase 03 begins.
+1. Confirm operational stakeholder appointments as needed; the roles in §3 are approved functional role descriptions, not named appointments.
+2. Confirm the treatment of ASM-001 to ASM-012 as they reach their dependent phases; none may be converted into an engineering specification without the required approval.
+3. Confirm requirement changes or new scope through the change-control process in `docs/scope-and-exclusions.md`.
 
 ---
 
 ## 9. Approval Status
 
-**Status:** Draft — Pending project owner review and approval.
+**Status:** Approved by project owner on 2026-12-24.
 
-No requirement in this document is marked `Approved` until the project owner accepts Phase 02.
+The Phase 02 requirement framework and registers are accepted as the basis for Phase 03 and later phases. Approved requirements that depend on Provisional or Pending Engineering Validation items remain subject to those recorded dependencies.
