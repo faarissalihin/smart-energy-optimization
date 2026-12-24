@@ -1,7 +1,7 @@
 # Project Status
 
 **Last updated:** 2026-12-24  
-**Current phase:** Phase 01 — Completed and accepted by project owner (2026-12-24); Phase 02 awaiting approval  
+**Current phase:** Phase 02 — Requirements and Scope Definition (Pending Review; Phase 03 not started)  
 **Assessment document:** `docs/project-inventory.md`  
 **Decision log:** `docs/decision-log.md`
 
@@ -12,7 +12,7 @@
 | Phase | Name | Status | Completion | Notes |
 |---|---|---|---:|---|
 | 01 | Project Discovery | Completed | 100% | Inventory, status and decision log created; documentation alignment completed; accepted by project owner 2026-12-24 |
-| 02 | Requirements | Not Started | 0% | Awaiting project owner approval; not started |
+| 02 | Requirements | Pending Review | 100% | Requirements and scope documents created; awaiting project owner approval; Phase 03 not started |
 | 03 | System Architecture | Not Started | 0% | |
 | 04 | Building Illustration | Not Started | 0% | Reference sketch retained as reference only; not an engineering drawing |
 | 05 | Mathematical Model Review | Not Started | 0% | Includes comparison of Solar Allocation Charging vs Solar Surplus Charging |
@@ -116,7 +116,7 @@ Environment findings: Python 3.12.3 and PyYAML available; Pyomo, pytest, pandas 
 
 ### 10. Recommended Next Phase
 
-**Phase 02 — Requirements and Scope Definition**, after project owner approval. Phase 02 has **not** started and remains awaiting approval. Its deliverables can also capture the scope and confirmation decisions needed for Phase 03/05/06; no optimization code should begin before Phase 05 approval.
+**Phase 02 — Requirements and Scope Definition**, after project owner approval. Phase 02 deliverables have now been created and are **Pending Review** (see §4); Phase 03 has not started. The Phase 02 deliverables capture the scope and confirmation decisions needed for Phase 03/05/06; no optimization code should begin before Phase 05 approval.
 
 ---
 
@@ -133,7 +133,7 @@ Work completed in this follow-up:
 - Documented terminal SOC schema, separated tolerances ε (RM), τ (kW) and solver tolerance without numeric values (Stage 2 blocked without ε; validation not passed without τ; no hidden defaults), disabled-battery behavior (zero flows, null SOC/SOC%, no terminal SOC constraint, never reported as 0% SOC), temporary AC bus assumption, AC-side degradation throughput basis, negative-tariff rejection, README V2 scope wording and reference-sketch restrictions.
 - Recorded Solar Allocation Charging vs Solar Surplus Charging comparison as a Phase 05 requirement without changing mathematical formulas.
 - Inspected branches/remotes for INV-11: only local `main` and remote-tracking `origin/main` at commit `4dd6e38`; remote has only `refs/heads/main`, no tags/stashes/other worktrees; `src/` and `tests/` empty. The project owner confirmed no implementation exists outside the known repository; Phase 07 status is set to **Not Started, 0%** and D-12/INV-11 is closed. Phase 07 is not started now; Phase 02–06 precede it.
-- Did not start Phase 02, create code, generate datasets, install dependencies, or perform Git commit/push.
+- At the time of that follow-up, Phase 02 had not started; no code, datasets, dependencies or Git commit/push were created or performed during that follow-up.
 
 Files created in this follow-up: `docs/decision-log.md`.
 
@@ -141,11 +141,88 @@ Files modified in this follow-up: `PROJECT-ROADMAP.md`, `AGENTS.md`, `README.md`
 
 Tests executed: none (documentation-only changes; no automated tests exist). Test results: 0 passed, 0 failed, 0 skipped (not applicable).
 
-Remaining pending decisions are listed in `docs/decision-log.md` §4. **Project owner acceptance:** Phase 01 is **Completed** (accepted 2026-12-24). Phase 02 remains **Not Started — awaiting approval**.
+Remaining pending decisions are listed in `docs/decision-log.md` §4. **Project owner acceptance:** Phase 01 is **Completed** (accepted 2026-12-24). Phase 02 is **Pending Review — awaiting approval** (see §4). Phase 03 has not started.
 
 ---
 
-## 4. Development Checklist
+## 4. Phase 02 Completion Report
+
+**Phase Number:** 02  
+**Phase Name:** Requirements and Scope Definition  
+**Status:** Pending Review — awaiting project owner approval
+
+### 1. Work Completed
+
+- Reviewed `PROJECT-ROADMAP.md`, `AGENTS.md`, `docs/04-optimization-model.md`, `docs/05-input-dataset-specification.md`, `docs/decision-log.md`, `docs/project-status.md` and `docs/project-inventory.md`.
+- Created the V1 requirements framework, stakeholder role list, requirement conventions and traceability matrix.
+- Created functional requirement register `FR-001` to `FR-040` with unique ID, description, priority, verification method, status and source.
+- Created non-functional requirement register `NFR-001` to `NFR-023` with unique ID, description, priority, verification method, status and source.
+- Created V1 scope and exclusions document covering objectives, in-scope components, exclusions, V2/future capabilities, approval boundaries and change control.
+- Recorded open assumptions `ASM-001` to `ASM-012` with links to the decision log and no invented engineering values.
+- Did not start Phase 03, create code, generate datasets, modify formulas, install dependencies or perform Git commit/push.
+
+### 2. Files Created
+
+| File | Purpose |
+|---|---|
+| `docs/requirements.md` | Requirement framework, stakeholders, conventions, traceability matrix and assumptions |
+| `docs/functional-requirements.md` | Functional requirement register FR-001 to FR-040 |
+| `docs/non-functional-requirements.md` | Non-functional requirement register NFR-001 to NFR-023 |
+| `docs/scope-and-exclusions.md` | V1 scope, exclusions, V2/future capabilities and scope change control |
+
+### 3. Files Modified
+
+- `docs/project-status.md` — Phase 02 status, completion report and checklist.
+- `PROJECT-ROADMAP.md` — status table updated for Phase 02 Pending Review.
+- `docs/decision-log.md` — Phase 02 status note updated to Pending Review.
+- `docs/project-inventory.md` — Phase 02 completion reference updated.
+
+### 4. Tests Executed
+
+No automated tests exist in the repository and none were executed. Documentation consistency checks were performed against the source documents; no code or dataset tests apply to Phase 02.
+
+### 5. Test Results
+
+- Passed: 0
+- Failed: 0
+- Skipped: 0
+- Not applicable: documentation-only Phase 02
+
+### 6. Technical Decisions
+
+- Adopted requirement IDs `FR-###`, `NFR-###`, `ASM-###`.
+- Adopted priority values `Must`, `Should`, `Could`; status values `Proposed`, `Approved`, `Deferred`, `Superseded`, `Rejected`.
+- Marked all Phase 02 requirements `Proposed` pending project owner approval.
+- Listed stakeholders as functional roles pending owner confirmation; no actual individuals or organizations assumed.
+- Kept provisional/pending engineering matters as assumptions linked to `docs/decision-log.md`; no hidden defaults or engineering values introduced.
+- Distinguished core V1 energy scope from excluded V2/future capabilities.
+
+### 7. Assumptions
+
+- No actual building consumption, generation, equipment, tariff, topology, savings or payback data are established.
+- Illustrative/synthetic values remain illustrative only.
+- Stakeholder roles are proposed functional descriptions awaiting owner confirmation.
+- Existing provisional decisions (ASM-001 to ASM-006, ASM-008 to ASM-010) remain unresolved as recorded.
+
+### 8. Outstanding Issues
+
+- All requirements are `Proposed` until owner approval.
+- ASM-001 to ASM-012 remain open/provisional/pending as recorded in `docs/requirements.md` §7 and `docs/decision-log.md`.
+- No automated verification exists until later implementation phases; requirements map verification to those phases.
+
+### 9. Human Approval Required
+
+- Approve `docs/requirements.md`, `docs/functional-requirements.md`, `docs/non-functional-requirements.md` and `docs/scope-and-exclusions.md`.
+- Confirm stakeholder roles, priority/status vocabulary, requirement completeness and treatment of ASM-001 to ASM-012.
+- Approve starting Phase 03 — Energy System Architecture only after Phase 02 acceptance.
+
+### 10. Recommended Next Phase
+
+**Phase 03 — Energy System Architecture**, after project owner approval of Phase 02. Phase 03 depends on the V1 scope and requirements and must remain consistent with the V1 mathematical model; no Phase 03 work has started.
+
+---
+
+## 5. Development Checklist
 
 ### Phase 01 — Completed Deliverables (accepted 2026-12-24)
 
@@ -163,11 +240,20 @@ Remaining pending decisions are listed in `docs/decision-log.md` §4. **Project 
 - [x] Create decision log and align documentation with approved/provisional decisions
 - [x] Human approval of Phase 01 report and follow-up alignment (accepted 2026-12-24)
 - [x] Confirm Phase 07 implementation status (INV-11); project owner confirmed no implementation outside known repository; status set to Not Started, D-12 closed
-- [ ] Approve start of Phase 02
+- [x] Project owner approved start of Phase 02
+- [ ] Project owner approval of Phase 02 deliverables
+
+### Phase 02 — Deliverables (created; pending approval)
+
+- [x] `docs/requirements.md` created
+- [x] `docs/functional-requirements.md` created (`FR-001` to `FR-040`)
+- [x] `docs/non-functional-requirements.md` created (`NFR-001` to `NFR-023`)
+- [x] `docs/scope-and-exclusions.md` created
+- [ ] Project owner approval of Phase 02 deliverables
+- [ ] Project owner approval to start Phase 03
 
 ### Future Phase Deliverables (not started)
 
-- [ ] Phase 02 — Requirements documents
 - [ ] Phase 03 — Architecture and energy-flow Mermaid diagrams
 - [ ] Phase 04 — Approved conceptual illustration and notes
 - [ ] Phase 05 — Mathematical model review and approved assumptions

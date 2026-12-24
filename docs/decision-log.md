@@ -4,7 +4,8 @@
 **Last updated:** 2026-12-24  
 **Scope:** Project-level decisions arising from the Phase 01 follow-up review (INV-01 to INV-15).  
 **Authority:** Records decisions communicated by the project owner; unresolved matters remain pending and must not be treated as approved engineering specifications.  
-**Phase 01 status:** Completed — accepted by project owner on 2026-12-24. Phase 02 has not started and awaits approval.
+**Phase 01 status:** Completed — accepted by project owner on 2026-12-24.  
+**Phase 02 status:** Pending Review — requirements and scope deliverables created; awaiting project owner approval. Phase 03 has not started.
 
 ---
 
@@ -76,4 +77,4 @@ Inspection performed on 2026-12-24 (read-only Git commands; no commit, push, bra
 
 **Closed item:** D-12 (INV-11) is closed. The project owner confirmed no Phase 07 implementation exists outside the known repository; Phase 07 status is Not Started (0%).
 
-Phase 02 has **not** started and remains awaiting project owner approval.
+Phase 02 deliverables have been created and remain awaiting project owner approval; Phase 03 has not started.

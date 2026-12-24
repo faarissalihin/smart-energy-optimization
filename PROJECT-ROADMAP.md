@@ -1312,7 +1312,7 @@ Recommended format:
 | Phase | Name | Status | Completion | Notes |
 |---|---|---|---:|---|
 | 01 | Project Discovery | Completed | 100% | Inventory, status and decision log created; documentation alignment completed; accepted by project owner 2026-12-24 |
-| 02 | Requirements | Not Started | 0% | Awaiting project owner approval; not started |
+| 02 | Requirements | Pending Review | 100% | Requirements and scope documents created; awaiting project owner approval; Phase 03 not started |
 | 03 | System Architecture | Not Started | 0% | |
 | 04 | Building Illustration | Not Started | 0% | Reference sketch retained for reference only |
 | 05 | Mathematical Model Review | Not Started | 0% | Includes comparison of Solar Allocation Charging vs Solar Surplus Charging |

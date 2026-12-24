@@ -152,7 +152,7 @@ The V1 model is a linear MILP and is structurally implementable with Pyomo and H
 | Roadmap area | Missing artifact(s) |
 |---|---|
 | Phase 01 | `docs/project-inventory.md`, populated `docs/project-status.md`, development checklist (created in this phase) |
-| Phase 02 | `docs/requirements.md`, `docs/functional-requirements.md`, `docs/non-functional-requirements.md`, `docs/scope-and-exclusions.md` |
+| Phase 02 | `docs/requirements.md`, `docs/functional-requirements.md`, `docs/non-functional-requirements.md`, `docs/scope-and-exclusions.md` — created in Phase 02, pending project owner approval |
 | Phase 03 | `docs/architecture/system-architecture.md`, `diagrams/system-architecture.mmd`, `diagrams/energy-flow.mmd` |
 | Phase 04 | `assets/images/office-building-concept.png` / `.svg`, editable source, `docs/illustration-notes.md` |
 | Phase 05 | `docs/mathematical-model-review.md`, approved assumptions list and approved model update |
@@ -215,4 +215,4 @@ The project owner's Phase 01 follow-up decisions are recorded in `docs/decision-
 | INV-14 | Planned for Later Phase | Dependency/toolchain documentation and setup deferred to later phases; nothing installed |
 | INV-15 | Approved | Six additional synthetic profiles accepted as Phase 06 planning only; no datasets generated |
 
-Phase 02 remains Not Started and awaiting approval.
+Phase 02 deliverables have been created in `docs/requirements.md`, `docs/functional-requirements.md`, `docs/non-functional-requirements.md` and `docs/scope-and-exclusions.md`; they are pending project owner approval. Phase 03 has not started.
