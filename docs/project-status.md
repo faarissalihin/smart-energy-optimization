@@ -1,7 +1,7 @@
 # Project Status
 
 **Last updated:** 2026-12-24  
-**Current phase:** Phase 05 — Mathematical Model Review and Validation (Completed and accepted 2026-12-24); Phase 06 not started  
+**Current phase:** Phase 06 — Dataset Specification and Synthetic Data Preparation (Completed and accepted 2026-12-24); Phase 07 not started  
 **Assessment document:** `docs/project-inventory.md`  
 **Decision log:** `docs/decision-log.md`
 
@@ -16,7 +16,7 @@
 | 03 | System Architecture | Completed | 100% | Logical/Reference Architecture accepted 2026-12-24; physical engineering architecture not verified |
 | 04 | Building Illustration | Completed | 100% | Conceptual SVG/PNG illustration and notes accepted by project owner 2026-12-24 |
 | 05 | Mathematical Model Review | Completed | 100% | MR-01/MR-02 approved 2026-12-24; closure assessment accepted 2026-12-24; ACCEPTED_ASSUMPTION/DEFERRED items carried forward with gates; Phase 06 not started |
-| 06 | Dataset Preparation | Not Started | 0% | Six additional synthetic profiles accepted as planning only; no datasets generated |
+| 06 | Dataset Preparation | Completed | 100% | Ten synthetic CSVs, example config, deterministic generator, assumptions and review accepted by project owner 2026-12-24; F-01/F-02 resolved; Phase 07 not started |
 | 07 | Data Loader and Validator | Not Started | 0% | Owner confirmed no implementation outside known repository; D-12/INV-11 closed. Phase 02–06 precede Phase 07 |
 | 08 | Optimization Engine | Not Started | 0% | |
 | 09 | Solver Integration | Not Started | 0% | |
@@ -141,7 +141,7 @@ Files modified in this follow-up: `PROJECT-ROADMAP.md`, `AGENTS.md`, `README.md`
 
 Tests executed: none (documentation-only changes; no automated tests exist). Test results: 0 passed, 0 failed, 0 skipped (not applicable).
 
-Remaining pending decisions are listed in `docs/decision-log.md` §4. **Project owner acceptance:** Phase 01, Phase 02, Phase 03, Phase 04 and Phase 05 are **Completed** (accepted 2026-12-24). Phase 03 acceptance is for Logical/Reference Architecture only; physical engineering architecture remains unverified. Phase 05 closure assessment accepted `READY_TO_CLOSE`; ACCEPTED_ASSUMPTION/DEFERRED items remain carried forward with gates. Phase 06 has not started.
+Remaining pending decisions are listed in `docs/decision-log.md` §4. **Project owner acceptance:** Phase 01, Phase 02, Phase 03, Phase 04, Phase 05 and Phase 06 are **Completed** (accepted 2026-12-24). Phase 03 acceptance is for Logical/Reference Architecture only; physical engineering architecture remains unverified. Phase 05 closure assessment accepted `READY_TO_CLOSE`; ACCEPTED_ASSUMPTION/DEFERRED items remain carried forward with gates. Phase 06 accepted and completed 2026-12-24 (F-01 and F-02 resolved); Phase 07 has not started.
 
 ---
 
@@ -460,11 +460,102 @@ No automated tests exist in the repository and none were executed. Algebraic che
 
 ### 10. Recommended Next Phase
 
-**Phase 06 — Dataset Specification and Synthetic Data Preparation**, pending project owner approval to start. The six planned synthetic profiles remain planning items only; no datasets have been generated. No Phase 06 work has started.
+**Phase 06 — Dataset Specification and Synthetic Data Preparation** was started after Phase 05 closure and was accepted/completed by the project owner on 2026-12-24 (see §8). Phase 07 has not started.
 
 ---
 
-## 8. Development Checklist
+## 8. Phase 06 Completion Report
+
+**Phase Number:** 06  
+**Phase Name:** Dataset Specification and Synthetic Data Preparation  
+**Status:** Completed — accepted by project owner on 2026-12-24
+
+### 1. Work Completed
+
+- Reviewed `docs/05-input-dataset-specification.md`, approved Solar Surplus Charging policy, terminal SOC schema, tolerance keys and disabled-battery rules.
+- Created `config/system_config.example.yaml` with illustrative/synthetic values only, terminal SOC schema keys and tolerance keys left `null` (no hidden defaults).
+- Created ten synthetic datasets under `data/synthetic/` covering baseline, low/high load, low solar and the six accepted test profiles (solar surplus, solar deficit, SOC limits, power limits, time-of-use tariff, battery disabled).
+- Created `docs/sample-data-assumptions.md` documenting synthetic classification, timestamps/units/schema, generation approach, profile purposes, illustrative configuration context, verification uses and limitations.
+- Created deterministic generator `scripts/generate_synthetic_data.py` using standard library only, explicit baseline/hand-designed arrays, scaling formulas and half-up rounding `floor(x + 0.5)`.
+- Created `docs/phase-06-dataset-review.md`; initial blocking findings F-01 (baseline mismatch) and F-02 (deterministic generation documentation) were resolved: `daily_input.csv` now exactly matches `docs/05` §4, `scenario_low_solar.csv` regenerated from corrected baseline, and documentation updated. Repeated script runs produced byte-identical CSV output.
+- Validated all CSV files for required columns, 24 consecutive hourly timestamps in `+08:00`, no missing/duplicate records, finite non-negative values and scenario characteristics; parsed the example YAML configuration and checked schema/no-hidden-default keys.
+- Did not create optimizer/loader code, actual building data, real equipment specifications, or commit/push Git.
+
+### 2. Files Created
+
+| File | Purpose |
+|---|---|
+| `config/system_config.example.yaml` | Tracked illustrative/synthetic configuration template |
+| `scripts/generate_synthetic_data.py` | Deterministic generator for all 10 synthetic CSV datasets |
+| `docs/phase-06-dataset-review.md` | Technical review report; F-01/F-02 resolved; recommendation `READY_TO_ACCEPT` accepted by owner 2026-12-24 |
+| `data/synthetic/daily_input.csv` | Baseline synthetic day profile |
+| `data/synthetic/scenario_low_load.csv` | Low-load synthetic scenario |
+| `data/synthetic/scenario_high_load.csv` | High-load synthetic scenario |
+| `data/synthetic/scenario_low_solar.csv` | Low-solar synthetic scenario |
+| `data/synthetic/scenario_solar_surplus.csv` | Solar surplus charging test profile |
+| `data/synthetic/scenario_solar_deficit.csv` | Solar deficit test profile |
+| `data/synthetic/scenario_battery_soc_limits.csv` | Battery SOC limit test profile |
+| `data/synthetic/scenario_battery_power_limits.csv` | Battery charge/discharge power limit test profile |
+| `data/synthetic/scenario_tou_tariff.csv` | Synthetic time-of-use tariff test profile |
+| `data/synthetic/scenario_battery_disabled.csv` | Battery-disabled test profile |
+| `docs/sample-data-assumptions.md` | Synthetic data assumptions, provenance, purposes and limitations |
+
+### 3. Files Modified
+
+- `docs/project-status.md` — Phase 06 status, completion report and checklist.
+- `PROJECT-ROADMAP.md` — status table updated to Phase 06 Completed after project owner acceptance.
+- `docs/decision-log.md` — phase status note updated.
+- `docs/project-inventory.md` — Phase 06 deliverables recorded.
+
+### 4. Tests Executed
+
+No source-code test suite exists yet. Data validation checks were executed using standard-library Python and PyYAML:
+- 10 CSV files parsed; required columns exact; 24 consecutive hourly records; consistent `+08:00` timezone; no missing/duplicate timestamps; finite non-negative numeric values.
+- Scenario characteristic checks passed (low/high load scaling, low solar, deficit PV < load, surplus > 50 kW intervals for surplus/power profiles, TOU tariff variation).
+- Example YAML parsed successfully; terminal SOC optional keys and tolerance keys are `null`; export disabled; illustrative values confirmed.
+
+### 5. Test Results
+
+- CSV files validated: 10/10 passed
+- YAML configuration parse/schema checks: passed
+- Scenario characteristic checks: passed
+- Optimization/solver tests: not executed (no implementation in Phase 06)
+
+### 6. Technical Decisions
+
+- All synthetic CSVs use the stable V1 schema from `docs/05`; synthetic classification is recorded in `docs/sample-data-assumptions.md` and directory path, not by altering the CSV schema.
+- Timestamps use synthetic date 2026-01-01 with interval-start `+08:00` convention.
+- Scenarios are clearly labelled synthetic and are not actual building data or actual tariffs.
+- Tolerance and optional terminal SOC keys remain `null`; no hidden defaults introduced.
+- Solar surplus profiles are designed for PV-load-first and battery charging from surplus only under the approved Solar Surplus Charging policy.
+
+### 7. Assumptions
+
+- Baseline and scaled profiles are illustrative synthetic shapes based on the `docs/05` example, not measured building behavior.
+- Four hand-designed profiles provide edge conditions for surplus, deficit, SOC limits, power limits, TOU tariff and battery-disabled tests; actual dispatch depends on later solver/config runs.
+- The battery/tariff values in `config/system_config.example.yaml` are development/illustrative values only.
+- Some tests require documented configuration overrides (for example `battery.enabled: false` for the disabled profile or appropriate terminal SOC policy) as recorded in `docs/sample-data-assumptions.md`.
+
+### 8. Outstanding Issues
+
+- Phase 06 is accepted and completed (2026-12-24); F-01 and F-02 remain resolved.
+- Non-blocking follow-ups remain: clarify `solver_feasibility_tolerance: null` semantics (Phase 07/09), document grid-limit override tests in Phase 11/16, and verify SOC/power limit binding with actual solver runs (Phase 08/11). These have not been marked as tested or verified.
+- Actual solver verification and data loader tests remain for later phases; no optimization output exists yet.
+- Terminal SOC values, tolerance values, actual tariff/billing data and physical engineering architecture remain deferred/pending as recorded in Phase 05 closure.
+
+### 9. Human Approval Required
+
+- Phase 06 deliverables were accepted by the project owner on 2026-12-24.
+- Approve starting Phase 07 — Data Loader and Data Validator.
+- Remaining non-blocking/deferred items remain tracked for their assigned phases and are not marked done.
+
+### 10. Recommended Next Phase
+
+**Phase 07 — Data Loader and Data Validator**, pending project owner approval to start. No Phase 07 work has started.
+
+---
+
+## 9. Development Checklist
 
 ### Phase 01 — Completed Deliverables (accepted 2026-12-24)
 
@@ -522,11 +613,23 @@ No automated tests exist in the repository and none were executed. Algebraic che
 - [x] `docs/phase-05-closure-assessment.md` created with `READY_TO_CLOSE` recommendation
 - [x] ACCEPTED_ASSUMPTION/DEFERRED items recorded with phases/gates
 - [x] Project owner accepted Phase 05 closure (2026-12-24)
-- [ ] Project owner approval to start Phase 06
+- [x] Project owner approved start of Phase 06
+
+### Phase 06 — Deliverables (accepted 2026-12-24)
+
+- [x] `config/system_config.example.yaml` created
+- [x] `data/synthetic/daily_input.csv` created and corrected to match `docs/05` §4
+- [x] `data/synthetic/scenario_low_load.csv`, `scenario_high_load.csv`, `scenario_low_solar.csv` created
+- [x] Six accepted synthetic profile CSVs created in `data/synthetic/`
+- [x] `scripts/generate_synthetic_data.py` deterministic generator created
+- [x] `docs/sample-data-assumptions.md` created and updated with deterministic regeneration
+- [x] `docs/phase-06-dataset-review.md` created; F-01/F-02 resolved; recommendation `READY_TO_ACCEPT`
+- [x] CSV/YAML schema, timestamp and scenario-characteristic checks passed
+- [x] Project owner acceptance of Phase 06 (2026-12-24)
+- [ ] Project owner approval to start Phase 07 (Phase 07 remains Not Started)
 
 ### Future Phase Deliverables (not started)
 
-- [ ] Phase 06 — Synthetic datasets, effective YAML config and assumptions
 - [ ] Phase 07 — Data loader, validator and tests
 - [ ] Phase 08 — Optimization model and engine documentation
 - [ ] Phase 09 — HiGHS solver integration and documentation

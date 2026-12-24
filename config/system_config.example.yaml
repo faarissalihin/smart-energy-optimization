@@ -1,0 +1,49 @@
+# Illustrative V1 configuration template — synthetic/development values only.
+# Not verified building or equipment specifications.
+# Copy to config/system_config.yaml for local use; local configuration is not committed.
+project:
+  name: "Smart Energy Optimization System for Office Building"
+  version: "1.0"
+  timezone: "Asia/Kuala_Lumpur"
+
+simulation:
+  horizon_hours: 24
+  interval_minutes: 60
+  terminal_soc_policy: "cyclic"        # cyclic | minimum | target
+  terminal_soc_minimum_kwh: null       # required only for policy: minimum
+  terminal_soc_target_kwh: null        # required only for policy: target
+
+solar:
+  installed_capacity_kwp: 100
+  input_power_boundary: "ac"
+  max_ac_output_kw: null
+
+battery:
+  enabled: true
+  nominal_capacity_kwh: 150
+  minimum_soc_kwh: 15
+  maximum_soc_kwh: 135
+  initial_soc_kwh: 75
+  maximum_charge_power_kw: 50
+  maximum_discharge_power_kw: 50
+  charging_efficiency: 0.95
+  discharging_efficiency: 0.95
+  degradation_cost_rm_per_kwh: 0.0   # initial technical tests only
+
+grid:
+  import_enabled: true
+  maximum_import_power_kw: 1000
+  export_enabled: false
+
+optimization:
+  solver: "highs"
+  objective: "minimize_operating_cost"
+  secondary_objective: "minimize_pv_curtailment"
+  stage2_objective_tolerance_rm: null       # epsilon, unit RM; must be set before Stage 2
+  validation_residual_tolerance_kw: null    # tau, unit kW; must be set before validation pass
+  solver_feasibility_tolerance: null        # solver-specific; semantics/unit documented separately
+
+output:
+  save_interval_results: true
+  save_daily_summary: true
+  export_csv: true
