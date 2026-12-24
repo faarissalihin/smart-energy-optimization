@@ -1,15 +1,14 @@
 %% V1 logical electrical energy flows at the common AC modeling boundary.
 %% Provisional mathematical boundary; physical topology and inverter arrangement are unverified.
-%% Grid export is disabled. Current Solar Allocation Charging is an accounting allocation of PV to
-%% battery charging: it does not physically trace electrons or guarantee charging from PV surplus,
-%% and grid import may serve load while PV is allocated to charging. Compare with Solar Surplus
-%% Charging in Phase 05 before selecting the final V1 charging policy. "Solar-only charging"
-%% describes the current allocation constraint, not verified physical topology.
+%% Grid export is disabled. Approved V1 policy (2026-12-24): Solar Surplus Charging —
+%% PV serves building load first; battery charging only from PV surplus after serving load;
+%% no grid battery charging in V1. This is a logical mathematical policy, not verified
+%% physical topology or guaranteed physical energy trace; common AC boundary is provisional.
 flowchart LR
   subgraph ALLOC["PV allocation accounting (model section 8.1)"]
     PVAIL["Available PV<br/>pv_available_kw"] --> SPLIT{"PV allocation accounting"}
     SPLIT --> PVLOAD["PV to building<br/>pv_to_load_kw"]
-    SPLIT --> PVBATT["PV allocated to battery (accounting)<br/>pv_to_battery_kw"]
+    SPLIT --> PVBATT["PV allocated to battery from surplus<br/>pv_to_battery_kw"]
     SPLIT --> CURT["PV curtailed<br/>pv_curtailed_kw"]
   end
 
@@ -28,7 +27,7 @@ flowchart LR
     BESS --> DIS
   end
 
-  PVBATT -.->|accounting allocation constraint only<br/>battery charge equals PV allocation<br/>not a verified physical electrical path| CHG
+  PVBATT -.->|approved Solar Surplus constraint<br/>battery charge equals PV surplus allocation<br/>not a verified physical electrical path| CHG
 
   subgraph NOTE["Visual note — battery.enabled = false"]
     DISABLED["Battery charge/discharge = 0<br/>SOC and SOC% = null<br/>terminal SOC constraints not applied<br/>must not be displayed as SOC 0 or 0% SOC"]
@@ -37,5 +36,5 @@ flowchart LR
   %% Disabled battery: all battery flows are zero, SOC and SOC% are null, no terminal SOC constraint.
   %% Reports/dashboard must not display disabled battery as SOC 0 or 0% SOC.
   %% Grid export is not modeled in V1; excess PV is curtailed.
-  %% Solar Allocation Charging is an accounting allocation, not a guaranteed physical path or
-  %% solar-surplus strategy; compare with Solar Surplus Charging in Phase 05.
+  %% Approved Solar Surplus Charging: PV serves building load first; battery charging only from
+  %% PV surplus; no grid battery charging in V1. Common AC boundary and topology remain unverified.

@@ -1,9 +1,9 @@
 %% V1 logical/reference system architecture — provisional; common AC bus is a temporary mathematical assumption.
 %% Not a verified physical design or construction-ready electrical drawing.
 %% Inverter topology is not selected; no shared or separate inverter arrangement is assumed.
-%% Current Solar Allocation Charging is an accounting allocation of PV to battery charging, not a
-%% physical electron trace or guaranteed PV-surplus strategy; grid import may serve load while PV
-%% is allocated to charging. Compare with Solar Surplus Charging in Phase 05.
+%% Approved V1 policy (2026-12-24): Solar Surplus Charging — PV serves building load first;
+%% battery charging only from PV surplus after serving load; no grid battery charging in V1.
+%% This is a logical mathematical policy; common AC boundary and physical topology are unverified.
 flowchart TB
   subgraph INPUT["Inputs and configuration"]
     CSV["Hourly CSV<br/>timestamp, building_load_kw,<br/>pv_available_kw, grid_tariff_rm_per_kwh"]
@@ -16,7 +16,7 @@ flowchart TB
     subgraph ALLOC["PV allocation accounting — mathematical allocation, not verified physical electricity flow"]
       PVAVAIL["Available PV<br/>pv_available_kw"] --> SPLIT{"Accounting split"}
       SPLIT --> PVLOAD["PV to building<br/>pv_to_load_kw"]
-      SPLIT --> PVBATT["PV allocated to battery<br/>pv_to_battery_kw"]
+      SPLIT --> PVBATT["PV allocated to battery from surplus<br/>pv_to_battery_kw"]
       SPLIT --> CURT["PV curtailed<br/>pv_curtailed_kw"]
     end
 
@@ -31,9 +31,9 @@ flowchart TB
     GRID -->|grid_import_kw| BUS
     BUS -->|building_load_kw| LOAD
     BUS -->|battery_charge_kw<br/>electrical balance| BESS
-    PVBATT -.->|current accounting constraint<br/>battery charge equals PV allocation<br/>not verified physical electrical path| BESS
+    PVBATT -.->|approved Solar Surplus constraint<br/>battery charge equals PV surplus allocation<br/>not verified physical electrical path| BESS
 
-    LIMIT["Modeling limitation<br/>Solar Allocation Charging is an accounting allocation only;<br/>it does not guarantee PV-surplus charging or verified physical topology.<br/>Grid import may serve load while PV is allocated to charging.<br/>Compare with Solar Surplus Charging in Phase 05."]
+    LIMIT["Approved policy note<br/>Solar Surplus Charging: PV serves building load first;<br/>battery charging only from PV surplus; no grid battery charging in V1.<br/>Actual charging may be below maximum feasible due to objective, SOC,<br/>terminal SOC and Stage 2 tolerance. Common AC bus and topology unverified."]
     INVNOTE["Inverter topology disclaimer<br/>no shared or separate inverter arrangement is assumed;<br/>topology-dependent inverter constraints remain inactive<br/>until verified topology and equipment specifications exist."]
   end
 

@@ -2,12 +2,12 @@
 
 **Document:** `docs/mathematical-model-review.md`  
 **Phase:** 05 — Mathematical Model Review and Validation  
-**Status:** Draft — Pending project owner review and approval  
+**Status:** Phase 05 review complete — MR-01 and MR-02 approved by project owner on 2026-12-24; model specification updated; technical/engineering follow-ups remain  
 **Date:** 2026-12-24  
 **Model reviewed:** `docs/04-optimization-model.md` v1.0 (Draft)  
 **Related documents:** `docs/05-input-dataset-specification.md`, `docs/architecture/system-architecture.md`, `docs/decision-log.md`, `docs/requirements.md`, `docs/functional-requirements.md`, `docs/non-functional-requirements.md`
 
-> **Important:** This is a review report. **No mathematical formula in `docs/04-optimization-model.md` has been changed by this phase.** Any recommended correction below requires project owner approval and a separate documentation update before implementation.
+> **Important:** This is the Phase 05 review report. **Project owner decisions (2026-12-24):** MR-01 electrical energy-balance correction was approved and incorporated into `docs/04-optimization-model.md` §8.2/§12.1; MR-02 Solar Surplus Charging was approved and incorporated into `docs/04-optimization-model.md` §8.3/§12.2. The original findings are retained as the review record; other provisional/pending items remain subject to the recorded statuses.
 
 ---
 
@@ -50,8 +50,8 @@ However, the review identified **one high-severity mathematical consistency issu
 
 | ID | Finding | Severity | Status |
 |---|---|---|---|
-| MR-01 | Electrical energy balance omits PV-to-battery supply while including battery charging demand; algebraically inconsistent with PV allocation and E-03. | **High** | Requires project owner approval before model update |
-| MR-02 | Solar Allocation Charging vs Solar Surplus Charging policy comparison is structurally complete at specification level, but final policy is not yet selected. | High | Pending project owner decision |
+| MR-01 | Electrical energy balance omits PV-to-battery supply while including battery charging demand; algebraically inconsistent with PV allocation and E-03. | **High** | **Approved 2026-12-24 — correction applied to `docs/04`; MR-01 closed** |
+| MR-02 | Solar Allocation Charging vs Solar Surplus Charging policy comparison is structurally complete at specification level, but final policy is not yet selected. | High | **Approved 2026-12-24 — Solar Surplus Charging selected and applied to `docs/04`; MR-02 closed** |
 | MR-03 | Inverter constraints are topology-dependent, optional and currently inactive; parameter mapping and boundary assumptions remain unverified. | High | Pending Engineering Validation |
 | MR-04 | Common AC bus and efficiency loss boundary are temporary modeling assumptions, not verified physical topology. | High | Pending Engineering Validation |
 | MR-05 | Solar priority is objective-based and tie-broken by Stage 2, not a hard physical priority constraint; Solar Allocation allows grid import while PV is allocated to charging. | Medium | Document/decision required |
@@ -63,7 +63,7 @@ However, the review identified **one high-severity mathematical consistency issu
 | MR-11 | Parameter naming/mapping for PV inverter and battery inverter limits is ambiguous (`max_ac_output_kw` vs $P^{PV,max}$; $P^{BESS,charge,max}$/$P^{BESS,discharge,max}$ vs battery power limits). | Medium | Documentation clarification / Pending Engineering Validation |
 | MR-12 | Tolerance separation is documented, but V1 implementation must enforce no hidden defaults and clarify cost-validation tolerance handling. | Medium | Provisional configuration decision |
 
-The model must **not** be treated as ready for implementation until MR-01 is resolved and the owner approves the required model decisions. No model update was applied in this Phase 05 report.
+MR-01 and MR-02 were approved by the project owner on 2026-12-24 and the corresponding corrections were applied to `docs/04-optimization-model.md`. The V1 model must still not be treated as ready for implementation until the remaining provisional/engineering items (D-04 to D-06, D-08, D-09) and Phase 05 completion acceptance are resolved/tracked.
 
 ---
 
@@ -87,8 +87,8 @@ The model must **not** be treated as ready for implementation until MR-01 is res
 | Ref | Topic | Model reference | Review status |
 |---|---|---|---|
 | E-01 | PV allocation balance | §8.1 | **Pass** — conservation of available PV accounting. |
-| E-02 | Current electrical energy balance | §8.2 | **Issue MR-01** — omits PV-to-battery supply while retaining battery charging demand; inconsistent when E-03 holds. |
-| E-03 | Solar charging equality | §8.3 | **Conditional** — valid as Solar Allocation Charging accounting constraint; policy choice pending MR-02; cannot repair E-02 alone. |
+| E-02 | Current electrical energy balance | §8.2 | **Resolved — MR-01 corrected balance applied to `docs/04`**; original review found PV-to-battery supply omitted while retaining charging demand. |
+| E-03 | Solar charging policy | §8.3 | **Resolved — Solar Surplus Charging approved and applied**; Solar Allocation Charging not selected. |
 | E-04 | Battery SOC progression | §8.4 | **Pass** — consistent with AC-side efficiency interpretation; physical efficiency scope conditional on topology. |
 | E-05 | SOC limits and configuration relationships | §8.5 | **Pass** — correct bounds; $E^{max}$ reporting role is clear. |
 | E-06 | Maximum charging power and mode | §8.6 | **Pass** — enforces charging limit and mode. |
@@ -117,7 +117,7 @@ $$
 P^{PV,load}_t + P^{grid}_t + P^{discharge}_t = L_t + P^{charge}_t
 $$
 
-This is the **current documented equation** and is retained here as the reviewed equation with MR-01. It equates PV supplied to building, grid import and battery discharge with building load plus battery charging demand, but it omits the PV-to-battery supply term while E-03 is active. See MR-01 for the finding and the separately labeled recommended correction.
+This is the **equation as reviewed in Phase 05** and is retained here as the historical finding with MR-01. It equated PV supplied to building, grid import and battery discharge with building load plus battery charging demand, but omitted the PV-to-battery supply term while E-03 was active. The approved correction is applied in `docs/04-optimization-model.md` §8.2; see MR-01 for the finding and resolution.
 
 #### E-03 — Solar charging equality
 
@@ -245,6 +245,8 @@ When `battery.enabled: false`, battery flows are zero, battery SOC constraints a
 
 ### MR-01 — Electrical energy balance is algebraically inconsistent with PV-to-battery charging (High)
 
+**Resolution (2026-12-24):** Project owner approved the recommended correction (D-MR-01 / D-17); the corrected balance is incorporated in `docs/04-optimization-model.md` §8.2 and the validation residual in §12.1. MR-01 is closed. The original finding is retained below for traceability.
+
 **Observation:** The model contains three equations that apply simultaneously for an enabled battery:
 
 - PV allocation (E-01):
@@ -304,15 +306,15 @@ An alternative interpretation that treats $P^{PV,charge}_t$ as a direct battery-
 
 **Affected future modules/tests (not present or modified in Phase 05):** `src/optimization/optimization_model.py`, `src/optimization/model_verification.py`, `src/optimization/result_processor.py`, `tests/test_optimization_model.py`, `tests/test_optimization_constraints.py`, and any exported cost/balance validation tests.
 
-**Decision required:** Project owner approval of the corrected balance equation before `docs/04-optimization-model.md` is updated and before any implementation.
+**Decision outcome (2026-12-24):** Approved. The corrected balance equation has been applied to `docs/04-optimization-model.md`; no implementation code exists yet.
 
 ---
 
 ### MR-02 — Solar Allocation Charging vs Solar Surplus Charging comparison (High; decision required)
 
-See §8 for the full comparison. The current formulation represents **Solar Allocation Charging** (E-03). It is an accounting allocation, not a physical trace of electrons, and does not guarantee charging only from PV surplus after serving building load. Grid import may serve load while available PV is allocated to charging.
+**Resolution (2026-12-24):** Project owner approved **Solar Surplus Charging** for V1 (D-MR-02 / D-07). The formulation is documented in `docs/phase-05-solar-surplus-charging-proposal.md` and incorporated in `docs/04-optimization-model.md` §8.3 and §12.2. MR-02 is closed; the comparison below is retained as the Phase 05 review record.
 
-The final V1 charging policy is not yet selected. Phase 05 requires an explicit decision before the model is implemented or `docs/04-optimization-model.md` is updated.
+See §8 for the full comparison. At the time of this review, the existing formulation was **Solar Allocation Charging** (E-03): an accounting allocation, not a physical trace of electrons, which did not guarantee charging only from PV surplus after serving building load. Grid import could serve load while available PV was allocated to charging. Solar Allocation Charging was not selected.
 
 ---
 
@@ -470,14 +472,13 @@ The validation requirements in §12 of the model are appropriate but should expl
 | Implementation impact | Current equations retained | Requires new constraints/variables and test updates after approval |
 | Status | Current formulation documented with limitation; final policy pending | Under evaluation; no formula changed now |
 
-### 8.4 Phase 05 conclusion and recommendation
+### 8.4 Phase 05 conclusion and post-review decision
 
-- The structural comparison is complete; **no final charging policy is selected in this review** and no formula is changed.
-- The project owner must decide between:
-  1. **Retain Solar Allocation Charging** for V1 with its documented limitation as an accounting allocation, explicit tests for grid-import-while-charging/tariff behavior, and no claim of physical topology or guaranteed PV-surplus charging; or
-  2. **Adopt a defined Solar Surplus Charging formulation**, after a separate formula proposal, Phase 05 re-review, specification update and approval.
-- If a numerical comparison is required before final policy selection, it should be performed using approved synthetic profiles after Phase 06/08 model implementation; it is not possible to produce a valid numerical dispatch comparison in Phase 05 because no implementation, dataset or solver environment exists and no code should be created in this phase.
-- Until a decision is recorded, E-03 remains the current documented formulation with the limitation and status **Pending Engineering Validation**.
+- The structural comparison was completed in Phase 05 without changing formulas at that time.
+- **Post-review decision (2026-12-24):** Project owner approved **Solar Surplus Charging** for V1 (D-MR-02 / D-07). The complete formulation is in `docs/phase-05-solar-surplus-charging-proposal.md` and has been incorporated into `docs/04-optimization-model.md` §8.3 and §12.2.
+- Solar Allocation Charging was not selected; its limitation (grid import may serve load while PV is allocated to charging) remains part of the review record.
+- A numerical comparison using synthetic profiles may still be performed after Phase 06/08 implementation as validation, but it is not a prerequisite for the recorded policy decision.
+- The common AC modeling boundary remains a temporary assumption requiring engineering verification (D-08/INV-07).
 
 ---
 
@@ -508,7 +509,7 @@ The following remain unresolved and must not be treated as final engineering req
 | Terminal SOC schema values and disabled-battery validation handling | Provisional | D-04 / INV-03 |
 | $\epsilon$, $\tau$ and solver tolerance values; no hidden defaults | Provisional | D-05 / INV-04 |
 | Disabled-battery behavior details and output semantics | Provisional | D-06 / INV-05 |
-| Solar Allocation vs Solar Surplus final policy | Pending Engineering Validation / owner decision | D-07 / INV-06 |
+| Solar Allocation vs Solar Surplus final policy | **Approved — Solar Surplus Charging selected 2026-12-24** | D-07 / INV-06 |
 | Physical topology, inverter arrangement, measurement boundary and efficiency scope | Pending Engineering Validation | D-08 / INV-07 |
 | Degradation cost AC basis retained; non-zero calibration | Provisional | D-09 / INV-08 |
 | Actual tariff, demand charges and billing components | Open / requires verified data | ASM-009 |
@@ -541,14 +542,14 @@ These are recommendations for update after project owner approval; no test code 
 
 | Decision ID | Decision required | Recommendation / impact |
 |---|---|---|
-| D-MR-01 | Approve correction of electrical energy balance E-02 to include the PV-to-battery supply term on the supply side (or reject/adopt an alternative boundary after separate review). | **Recommended Option 1** in MR-01. Required before updating `docs/04` and before any optimization implementation. Affects variables/constraints, objective/dispatch, SOC, validation tests and implementation modules. |
-| D-MR-02 | Select final V1 battery charging policy: retain Solar Allocation Charging with documented limitation or adopt a separate approved Solar Surplus Charging formulation. | No formula change now. Decision required before final model update/implementation; impacts feasibility, cost behavior, tests and documentation. |
+| D-MR-01 | **Approved 2026-12-24:** correction of electrical energy balance E-02 to include the PV-to-battery supply term on the supply side. | Applied to `docs/04-optimization-model.md` §8.2/§12.1; common AC boundary remains temporary assumption requiring engineering verification. |
+| D-MR-02 | **Approved 2026-12-24:** Select final V1 battery charging policy — **Solar Surplus Charging**. | Applied to `docs/04-optimization-model.md` §8.3/§12.2; full proposal in `docs/phase-05-solar-surplus-charging-proposal.md`. |
 | D-MR-03 | Confirm terminal SOC policy behavior and disabled-battery interaction; retain provisional schema and no-default rules. | Finalize validation rules and update model/config spec only after approval. |
 | D-MR-04 | Confirm tolerance governance and define any cost-validation tolerance policy; do not set numeric values without justification. | Preserve $\epsilon$ (RM), $\tau$ (kW) and solver tolerance separation; no hidden defaults. |
 | D-MR-05 | Confirm degradation cost AC throughput basis, zero-test-only meaning and later calibration requirements. | Retain basis; non-zero value requires engineering validation. |
 | D-MR-06 | Confirm topology-dependent inverter constraints remain inactive until verified topology/equipment information is available; clarify parameter mappings. | Do not activate E-09/E-10 without verified specs; no shared-inverter assumption. |
 | D-MR-07 | Confirm demand charges/fixed charges/taxes remain excluded from V1 objective and how actual tariff data will be validated. | Energy-only hourly tariff for V1; separate future approval for demand charges. |
-| D-MR-08 | Approve updates to `docs/04-optimization-model.md` only after D-MR-01 and D-MR-02 are resolved. | **No updates to `docs/04` applied in Phase 05.** |
+| D-MR-08 | **Approved 2026-12-24:** updates to `docs/04-optimization-model.md` after D-MR-01 and D-MR-02 resolution. | Corrected electrical balance and Solar Surplus Charging incorporated in `docs/04-optimization-model.md`; remaining D-MR-03 to D-MR-07 items remain tracked. |
 
 ---
 
@@ -557,9 +558,9 @@ These are recommendations for update after project owner approval; no test code 
 - **Review report:** this document (`docs/mathematical-model-review.md`).
 - **Mathematical equation reference:** §5 of this document.
 - **Approved assumptions list:** §9 of this document.
-- **Updated model specification:** **Not applied** — `docs/04-optimization-model.md` remains unchanged pending project owner approval of MR-01 and decisions D-MR-01 to D-MR-08.
+- **Updated model specification:** **Applied 2026-12-24** — `docs/04-optimization-model.md` §8.2/§12.1 (MR-01 corrected electrical balance) and §8.3/§12.2 (MR-02 Solar Surplus Charging) updated after project owner approval.
 - **Implementation/tests:** None created or run in Phase 05.
-- **Formula changes:** None applied.
-- **Status:** Pending Review — awaiting project owner decisions and approval.
+- **Formula changes:** Approved MR-01 and MR-02 changes applied to `docs/04-optimization-model.md` only; no code implementation exists.
+- **Status:** Pending Review — awaiting owner acceptance of remaining Phase 05 follow-ups and completion.
 
 No source code, dataset, configuration, dependency or Git commit/push was produced or performed in Phase 05.

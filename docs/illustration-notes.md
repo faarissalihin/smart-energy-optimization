@@ -2,7 +2,7 @@
 
 **Document:** `docs/illustration-notes.md`  
 **Phase:** 04 — Conceptual Building Illustration  
-**Status:** Approved by project owner on 2026-12-24  
+**Status:** Approved by project owner on 2026-12-24 — policy note synchronised to approved Solar Surplus Charging on 2026-12-24 (owner visual re-check pending)  
 **Date:** 2026-12-24  
 **Related documents:** `PROJECT-ROADMAP.md` Phase 04, `AGENTS.md` §11, `docs/decision-log.md` D-14, `docs/architecture/system-architecture.md`
 
@@ -69,7 +69,7 @@ This illustration is aligned at a conceptual level with `docs/architecture/syste
 - **Grid export:** disabled in V1; the grid connection is labelled "Import only • No export".
 - **Conceptual energy flows:** arrows indicate the logical relationships among components; they do not represent verified wiring, electrical single-line design, inverter topology or measured physical flows.
 - **Inverter topology:** no inverter type, shared inverter arrangement or DC/AC topology is selected or depicted as confirmed. The electrical distribution block is conceptual only.
-- **Solar Allocation Charging limitation:** the illustration includes a note that current Solar Allocation Charging is an accounting allocation only, does not trace physical electrons or guarantee PV-surplus charging, and that grid import may serve load while PV is allocated to charging. Phase 05 comparison with Solar Surplus Charging remains required.
+- **Solar Surplus Charging policy (approved 2026-12-24, MR-02):** the illustration note is updated to state that PV serves building load first, battery charging is permitted only from PV surplus, grid charging is not permitted in V1, and the common AC bus/topology remains conceptual and unverified.
 - **Battery disabled state:** the illustration does not depict disabled-battery SOC as zero; the architecture and model rules remain: zero flows, `null` SOC/SOC%, no terminal SOC constraint, and no display as SOC 0 or 0% SOC.
 - **CHP and thermal systems:** excluded from V1 and not shown; they remain V2/future topics.
 
@@ -107,7 +107,7 @@ No actual layout or appearance of Wisma TNB is asserted by the new illustration.
 - [x] Building appearance and labels are acceptable for a generic conceptual office building.
 - [x] Rooftop PV, BESS area, electrical distribution, grid connection and EMS are understandable and clearly conceptual.
 - [x] Energy-flow arrows are sufficiently clear and not misleading as verified physical wiring/topology.
-- [x] Solar Allocation Charging limitation note is accurate and visible.
+- [x] Solar Surplus Charging policy note is accurate and visible (updated 2026-12-24 for approved MR-02 policy; visual re-review pending).
 - [x] Conceptual disclaimer and "not an engineering drawing" statements are visible and clear.
 - [x] No excluded V1 component (such as CHP) or unverified equipment specification is presented as installed fact.
 - [x] SVG and PNG are consistent and suitable for GitHub documentation.

@@ -3,12 +3,12 @@
 
 **Document:** `docs/04-optimization-model.md`  
 **Version:** 1.0  
-**Status:** Draft — Subject to engineering review  
+**Status:** Draft — Updated with approved Phase 05 decisions (MR-01, MR-02); subject to engineering review  
 **System version:** V1  
 **Optimization method:** Mixed-Integer Linear Programming (MILP)  
 **Implementation:** Python + Pyomo  
 **Candidate solvers:** HiGHS / GLPK  
-**Decision log:** `docs/decision-log.md` — provisional decisions are subject to Phase 05 validation
+**Decision log:** `docs/decision-log.md` — MR-01 electrical balance correction and MR-02 Solar Surplus Charging approved by project owner on 2026-12-24; common AC bus remains a temporary assumption requiring engineering verification
 
 ---
 
@@ -62,7 +62,7 @@ These may be considered in future versions.
 | Time interval | 1 hour |
 | Number of intervals | 24 |
 | Solar operation | Self-consumption |
-| Battery charging source | Solar PV only (current Solar Allocation Charging accounting constraint; see §8.3 modeling limitation) |
+| Battery charging source | Solar PV surplus only — PV serves building load first; no grid charging in V1 (see §8.3) |
 | Grid operation | Import only |
 | Grid export | Disabled |
 | CHP | Excluded |
@@ -221,6 +221,8 @@ The PV allocation equation in Section 8.1 ensures that available PV is either:
 2. Allocated to battery charging.
 3. Curtailed.
 
+Under the approved Solar Surplus Charging policy (§8.3), PV first serves the building load; only PV surplus remaining after serving building demand may be allocated to battery charging.
+
 Minimizing operating cost generally encourages the use of available PV when the grid tariff is positive.
 
 However, cost minimization alone does not guarantee maximum PV self-consumption in every possible tariff or parameter configuration.
@@ -272,10 +274,11 @@ This equation prevents the model from using more PV power than is available.
 
 ### 8.2 Electrical energy balance
 
-The building's electrical demand must be supplied by PV, battery discharge and grid import.
+All terms are measured at the common AC modeling boundary. PV-to-battery power is included on the supply side together with PV-to-load, grid import and battery discharge:
 
 \[
 P^{PV,load}_t+
+P^{PV,charge}_t+
 P^{grid}_t+
 P^{discharge}_t
 =
@@ -283,25 +286,61 @@ L_t+
 P^{charge}_t
 \]
 
-This equation ensures that electricity supplied equals electricity consumed at the defined AC modeling boundary.
+This corrected balance was approved by the project owner on 2026-12-24 (MR-01) and replaces the earlier equation that omitted \(P^{PV,charge}_t\).
 
-### 8.3 Solar-only battery charging
+With the Solar Surplus Charging equality \(P^{charge}_t = P^{PV,charge}_t\) (§8.3), the electrical balance simplifies to:
 
-Under the current formulation, battery charging is allocated only from solar PV power.
+\[
+P^{PV,load}_t+
+P^{grid}_t+
+P^{discharge}_t
+=
+L_t
+\]
+
+This equation ensures that electricity supplied equals electricity consumed at the defined common AC modeling boundary.
+
+### 8.3 Solar surplus battery charging
+
+V1 uses **Solar Surplus Charging**, approved by the project owner on 2026-12-24 (MR-02 / D-07). PV must serve building load first; only PV surplus remaining after serving building load may charge the battery; grid charging is not permitted in V1. This is a mathematical operating policy on the common AC modeling boundary, not a verified physical charging topology.
+
+Define derived input parameters from the exogenous interval inputs \(L_t\) and \(PV^{avail}_t\):
+
+\[
+PV^{load,min}_t = \min\left(L_t, PV^{avail}_t\right)
+\]
+
+\[
+PV^{surplus,max}_t = \max\left(0, PV^{avail}_t - L_t\right)
+\]
+
+These are constants computed per interval from input data; the constraints below remain linear.
+
+PV serves building load first:
+
+\[
+P^{PV,load}_t = PV^{load,min}_t
+\]
+
+PV power allocated to battery charging is limited to PV surplus:
+
+\[
+0 \le P^{PV,charge}_t \le PV^{surplus,max}_t
+\]
+
+Solar charging equality:
 
 \[
 P^{charge}_t=P^{PV,charge}_t
 \]
 
-This constraint enforces the current accounting allocation `P_charge = P_PV_charge`; it does not physically prevent grid import from serving building demand while available PV is allocated to battery charging (see the modeling limitation below).
+Together with the PV allocation balance (§8.1), electrical balance (§8.2) and non-negativity:
 
-This formulation assumes that both variables are measured at the same AC-side boundary.
+- When \(PV^{avail}_t \geq L_t\), \(P^{PV,load}_t = L_t\), and grid import and battery discharge are forced to zero; usable PV surplus may charge the battery or be curtailed.
+- When \(PV^{avail}_t < L_t\), \(P^{PV,charge}_t = P^{charge}_t = 0\), and grid import and/or battery discharge supply the remaining building load.
+- Actual battery charging may be lower than the maximum feasible value \(\min(PV^{surplus,max}_t, P^{charge,max})\) depending on the objective, degradation cost, SOC/terminal SOC limits, battery-disabled state and Stage 2 tolerance \(\epsilon\). Any surplus not charged is curtailed via §8.1.
 
-If the actual equipment uses a DC-coupled or hybrid inverter topology, the conversion path and losses must be reviewed before implementation.
-
-**Phase 05 comparison required (INV-06):** The current equation represents **Solar Allocation Charging**, where PV power is allocated to battery charging up to the available PV allocation. An alternative interpretation, **Solar Surplus Charging**, would permit battery charging only from PV remaining after serving building load. Both interpretations must be compared in Phase 05, including effects under time-varying tariffs. The current formulation is unchanged pending that review and project owner approval.
-
-**Modeling limitation — Solar Allocation Charging:** The current formulation is an accounting allocation of available PV energy to battery charging. It does not physically trace individual electrons or guarantee that battery charging occurs only from PV surplus after serving building demand. Under this formulation, grid import may serve building demand while available PV is allocated to battery charging. The phrase "solar-only charging" therefore describes the current model allocation constraint, not a verified physical charging topology or guaranteed solar-surplus operating strategy. This behavior must be evaluated against Solar Surplus Charging during Phase 05 before the final V1 charging policy is selected.
+Solar Allocation Charging was evaluated during Phase 05 (`docs/mathematical-model-review.md` §8) and was not selected because it allowed grid import to serve building load while PV was allocated to battery charging. This formulation assumes all power variables are measured at the common AC-side modeling boundary; if actual equipment uses DC-coupled or hybrid topology, conversion path and losses must be reviewed before using actual data.
 
 ### 8.4 Battery state-of-charge equation
 
@@ -466,7 +505,7 @@ Provisional configuration schema (`docs/decision-log.md`, INV-03):
 - `target`: `simulation.terminal_soc_target_kwh` is required and must satisfy \(E^{min}\leq E^{terminal,target}\leq E^{upper}\).
 - Missing, unknown, non-finite or contradictory terminal SOC configuration must be rejected. No engineering values are pre-set; values are supplied by configuration.
 
-Do not assume that cyclic SOC is always appropriate. It may cause infeasibility if the available PV energy and building load cannot support the required terminal SOC.
+Do not assume that cyclic SOC is always appropriate. It may cause infeasibility if the available PV energy and building load cannot support the required terminal SOC. Under Solar Surplus Charging, a cyclic or target terminal SOC may also become infeasible if the battery is required to discharge during PV-deficit intervals and later PV surplus is insufficient to restore stored energy, including efficiency losses; this is an operating-policy consequence, not necessarily a formula error.
 
 For initial daily simulation, cyclic SOC is recommended as the baseline policy, subject to feasibility testing.
 
@@ -480,6 +519,7 @@ When `battery.enabled: false` (provisional decision, `docs/decision-log.md` INV-
   \]
 - The battery operating mode is inactive (\(y_t = 0\), or the variable/constraints are omitted consistently in implementation).
 - Battery SOC constraints and the terminal SOC battery constraint are not applied.
+- PV allocation and Solar Surplus rules still apply: \(P^{PV,load}_t = PV^{load,min}_t\) and excess PV is curtailed; grid import supplies any remaining building deficit within the grid limit.
 - Reported `battery_soc_kwh` and `battery_soc_percent` are `null` (not fabricated values). Reports, exports and dashboard must not interpret `null` as SOC zero or present a disabled battery as a battery with 0% SOC.
 - Enabled-battery equations in §8.4–§8.11 are unchanged.
 
@@ -581,6 +621,7 @@ For every interval:
 \[
 \left|
 P^{PV,load}_t+
+P^{PV,charge}_t+
 P^{grid}_t+
 P^{discharge}_t-
 L_t-
@@ -589,7 +630,7 @@ P^{charge}_t
 \leq \tau
 \]
 
-where \(\tau\) is the documented absolute validation tolerance in kW.
+where \(\tau\) is the documented absolute validation tolerance in kW. This is the approved MR-01 balance.
 
 ### 12.2 PV allocation validation
 
@@ -604,6 +645,13 @@ PV^{avail}_t
 \right|
 \leq \tau
 \]
+
+For Solar Surplus Charging, also verify for every interval:
+
+- \(P^{PV,load}_t = \min(L_t, PV^{avail}_t)\)
+- \(P^{charge}_t = P^{PV,charge}_t\)
+- \(0 \le P^{PV,charge}_t \le \max(0, PV^{avail}_t - L_t)\)
+- When \(PV^{avail}_t \geq L_t\), grid import and battery discharge are zero.
 
 ### 12.3 Battery SOC validation
 
@@ -707,7 +755,7 @@ The following decisions must be resolved before using the model with actual buil
 
 The AI agent must not invent values for unresolved engineering decisions.
 
-Open provisional and pending decisions arising from Phase 01 are recorded in `docs/decision-log.md`; the Solar Allocation Charging vs Solar Surplus Charging comparison is required in Phase 05.
+MR-01 electrical balance correction and MR-02 Solar Surplus Charging policy were approved by the project owner on 2026-12-24 and incorporated in this document. The common AC bus remains a temporary mathematical assumption requiring engineering verification. Open provisional and pending decisions are recorded in `docs/decision-log.md`.
 
 ## 16. Final V1 Definition
 

@@ -32,7 +32,7 @@ The architecture is limited to V1 components: solar PV, battery energy storage, 
 - All V1 electrical power variables are defined at a **common AC electrical bus/modeling boundary** unless explicitly stated otherwise (`docs/04-optimization-model.md` §3). This is a temporary modeling assumption, not a verified physical topology.
 - The V1 model uses supplied hourly input data and performs offline/scheduled optimization; it does not perform real-time equipment control or actuation.
 - Grid export is disabled in V1. Available PV that is not supplied to load or battery charging must be curtailed.
-- V1 currently uses solar-only battery charging; the current equation `P_charge = P_PV_charge` is **Solar Allocation Charging**. It is an accounting allocation of available PV energy to battery charging, not a physical trace of electrons or a guarantee that charging occurs only from PV surplus after serving load; grid import may serve building demand while PV is allocated to charging. "Solar-only charging" describes this allocation constraint, not a verified physical topology or guaranteed solar-surplus operating strategy. Comparison with **Solar Surplus Charging** is required in Phase 05 before selecting the final V1 policy or any formula change (D-07 / ASM-002).
+- V1 uses **Solar Surplus Charging** (approved by project owner 2026-12-24, MR-02 / D-07): PV serves the building load first, and battery charging is permitted only from PV surplus remaining after serving building load. Grid charging is not permitted in V1, and grid import does not serve building load while PV is allocated to battery charging. This is a mathematical operating policy on the logical common AC modeling boundary, not a verified physical charging topology; the common AC bus remains a temporary assumption requiring engineering verification (D-08/INV-07).
 - All power and energy quantities retain explicit units: kW for power, kWh for stored energy, kWp for installed PV capacity, RM/kWh for tariff and RM for cost.
 - Installed PV capacity in kWp is not substituted directly for hourly available PV output in kW.
 - Do not assume that PV and battery equipment share a single inverter, or any specific inverter arrangement, unless a selected topology explicitly supports that arrangement.
@@ -91,7 +91,7 @@ Available PV power is split among direct building supply, battery charging and c
 ```text
 PV_available (kW)
   ├── PV to building load (kW)
-  ├── PV to battery charging (kW)  ──> Battery charge interface (current solar-only formulation)
+  ├── PV to battery charging from surplus (kW)  ──> Battery charge interface (Solar Surplus Charging)
   └── PV curtailed (kW)
 ```
 
@@ -183,7 +183,7 @@ The following table defines where each V1 model quantity is defined logically an
 ## 7. Battery Energy Storage Arrangement
 
 - The BESS is modeled as a bidirectional energy storage element at the logical common AC boundary with charging and discharging power limits and SOC state in kWh.
-- **Solar Allocation Charging is an accounting allocation, not a physical flow claim.** Under the current formulation, `P_charge = P_PV_charge` allocates available PV energy to battery charging in the model. It does not physically trace electrons and does not necessarily guarantee that the battery charges only from PV surplus remaining after serving building demand; grid import may supply building demand while available PV is allocated to battery charging. Direct grid-charging variables are not modeled, but the accounting constraint does not constitute a physical charging topology or guaranteed solar-surplus operating strategy. The final V1 charging policy awaits Phase 05 comparison of Solar Allocation Charging and Solar Surplus Charging.
+- **Solar Surplus Charging policy (approved 2026-12-24):** PV serves building load first; only PV surplus remaining after serving building demand may charge the battery; grid charging is not permitted in V1. Under the common AC modeling boundary, when PV covers the full building load, grid import and battery discharge are zero and surplus PV is either charged (subject to battery limits, SOC/terminal SOC and objective) or curtailed. This is a mathematical operating policy, not a verified physical charging topology or equipment arrangement; physical topology and measurements remain unverified.
 - Simultaneous charging and discharging is prevented by the binary operating-mode constraint.
 - SOC limits, initial SOC and configured terminal SOC policy apply when the battery is enabled.
 - The actual physical arrangement (battery cabinets, room/area, separate or shared inverter, DC/AC coupling, voltage, capacity and ratings) is not specified and requires verified engineering information.
@@ -218,7 +218,7 @@ Both diagrams are conceptual/logical Mermaid diagrams. They must not be treated 
 | Common AC modeling boundary | `docs/04` §3 | All power variables defined at AC modeling boundary; temporary assumption recorded in D-08 |
 | PV allocation | `docs/04` §8.1 | Available PV allocated to load, battery and curtailment with balance equation |
 | Electrical balance | `docs/04` §8.2 | Supply equals load plus battery charging |
-| Solar-only battery charging | `docs/04` §8.3 | Current `P_charge = P_PV_charge` is Solar Allocation Charging accounting constraint, not physical topology or guaranteed PV-surplus strategy; grid import may serve load while PV is allocated to charging; Phase 05 comparison with Solar Surplus Charging required |
+| Solar surplus battery charging | `docs/04` §8.3 | PV serves building load first; battery charging only from PV surplus; no grid battery charging; actual charging may be below maximum feasible depending on objective/SOC/terminal SOC/Stage 2; not physical topology guarantee |
 | Battery SOC and limits | `docs/04` §8.4–§8.8 | SOC in kWh, efficiencies, limits, power bounds, exclusivity |
 | Grid import/no export | `docs/04` §8.8; §2.3 | Import-only boundary aligned |
 | Inverter constraints | `docs/04` §8.9–§8.10 | Topology-dependent and inactive until verified specifications exist |
@@ -240,8 +240,12 @@ This architecture does not resolve, and must not be used to silently resolve, th
 
 ### 11.2 Pending Engineering Validation decisions
 
-- **D-07 / INV-06 — Pending Engineering Validation:** Solar Allocation Charging (current accounting allocation) vs Solar Surplus Charging comparison must be completed in Phase 05 before final V1 charging policy selection or any formula change.
 - **D-08 / INV-07 — Pending Engineering Validation:** Verified physical topology, AC/DC measurement boundary, inverter arrangement and efficiency/rating scope are required before activating inverter constraints or treating the common AC bus as a verified physical boundary.
+
+### 11.2a Resolved decisions after Phase 05 review
+
+- **D-07 / INV-06 — Resolved 2026-12-24:** Solar Surplus Charging selected for V1; formulation incorporated into `docs/04-optimization-model.md` §8.3.
+- **D-17 / MR-01 — Resolved 2026-12-24:** corrected electrical energy balance including PV-to-battery on supply side incorporated into `docs/04-optimization-model.md` §8.2.
 
 ### 11.3 Other open items outside the architecture decision set
 
@@ -278,6 +282,7 @@ Physical Engineering Architecture verification requires separate verified engine
 ### 12.3 Acceptance record
 
 - **2026-12-24:** Project owner accepted Phase 03 Logical/Reference Architecture V1 and both Mermaid diagrams as reviewed/improved.
+- **2026-12-24:** Project owner approved MR-01 (electrical balance correction) and MR-02 (Solar Surplus Charging); logical architecture policy references and diagrams updated to the approved policy. Physical Engineering Architecture remains unverified.
 - This acceptance confirms only the logical/reference architecture basis; it does not confirm physical topology, inverter arrangement, physical measurement boundaries or equipment specifications.
 - Phase 04 has not started.
 

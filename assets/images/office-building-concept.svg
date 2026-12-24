@@ -191,8 +191,8 @@
   <text x="815" y="447" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#475569">(conceptual flow)</text>
   <text x="798" y="551" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#92400e">Building load</text>
   <text x="556" y="838" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f766e">Grid import only (conceptual)</text>
-  <text x="1056" y="512" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.5" fill="#0f766e">Charge — PV allocation</text>
-  <text x="1056" y="524" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.5" fill="#0f766e">accounting</text>
+  <text x="1056" y="512" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.5" fill="#0f766e">Charge — PV surplus</text>
+  <text x="1056" y="524" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.5" fill="#0f766e">only</text>
   <text x="1056" y="642" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#0f766e">Discharge to load</text>
 
   <!-- EMS dashed links -->
@@ -202,12 +202,12 @@
     <path d="M 880 382 C 870 415, 880 438, 900 462" marker-end="url(#arrowGray)"/>
     <path d="M 850 360 C 690 390, 420 390, 240 410" marker-end="url(#arrowGray)"/>
   </g>
-  <!-- Solar allocation charging limitation note -->
+  <!-- Approved Solar Surplus Charging policy note -->
   <rect x="1040" y="744" width="510" height="84" rx="8" fill="#fff7ed" stroke="#b45309" stroke-width="1.8"/>
-  <text x="1058" y="766" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#92400e">Current model note: Solar Allocation Charging is an accounting</text>
-  <text x="1058" y="784" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#7c2d12">allocation only. It does not trace physical electrons or guarantee</text>
-  <text x="1058" y="802" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#7c2d12">PV-surplus charging; grid import may serve load while PV is allocated</text>
-  <text x="1058" y="820" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#7c2d12">to charging. Phase 05 comparison is required.</text>
+  <text x="1058" y="766" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#92400e">Approved V1 policy: Solar Surplus Charging — PV serves</text>
+  <text x="1058" y="784" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#7c2d12">building load first; battery charges only from PV surplus;</text>
+  <text x="1058" y="802" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#7c2d12">no grid battery charging in V1. Excess PV is curtailed;</text>
+  <text x="1058" y="820" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#7c2d12">common AC bus and topology remain temporary/unverified.</text>
 
   <!-- Legend -->
   <g>

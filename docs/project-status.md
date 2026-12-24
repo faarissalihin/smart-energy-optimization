@@ -1,7 +1,7 @@
 # Project Status
 
 **Last updated:** 2026-12-24  
-**Current phase:** Phase 05 — Mathematical Model Review and Validation (Pending Review; Phase 06 not started)  
+**Current phase:** Phase 05 — Mathematical Model Review and Validation (Completed and accepted 2026-12-24); Phase 06 not started  
 **Assessment document:** `docs/project-inventory.md`  
 **Decision log:** `docs/decision-log.md`
 
@@ -15,7 +15,7 @@
 | 02 | Requirements | Completed | 100% | Requirements and scope documents accepted by project owner 2026-12-24 |
 | 03 | System Architecture | Completed | 100% | Logical/Reference Architecture accepted 2026-12-24; physical engineering architecture not verified |
 | 04 | Building Illustration | Completed | 100% | Conceptual SVG/PNG illustration and notes accepted by project owner 2026-12-24 |
-| 05 | Mathematical Model Review | Pending Review | 100% | Review report created; MR-01 energy-balance issue and Solar Allocation vs Solar Surplus decision pending project owner approval; docs/04 not modified |
+| 05 | Mathematical Model Review | Completed | 100% | MR-01/MR-02 approved 2026-12-24; closure assessment accepted 2026-12-24; ACCEPTED_ASSUMPTION/DEFERRED items carried forward with gates; Phase 06 not started |
 | 06 | Dataset Preparation | Not Started | 0% | Six additional synthetic profiles accepted as planning only; no datasets generated |
 | 07 | Data Loader and Validator | Not Started | 0% | Owner confirmed no implementation outside known repository; D-12/INV-11 closed. Phase 02–06 precede Phase 07 |
 | 08 | Optimization Engine | Not Started | 0% | |
@@ -141,7 +141,7 @@ Files modified in this follow-up: `PROJECT-ROADMAP.md`, `AGENTS.md`, `README.md`
 
 Tests executed: none (documentation-only changes; no automated tests exist). Test results: 0 passed, 0 failed, 0 skipped (not applicable).
 
-Remaining pending decisions are listed in `docs/decision-log.md` §4. **Project owner acceptance:** Phase 01, Phase 02, Phase 03 and Phase 04 are **Completed** (accepted 2026-12-24). Phase 03 acceptance is for Logical/Reference Architecture only; physical engineering architecture remains unverified. Phase 05 is **Pending Review** (see §7); Phase 06 has not started.
+Remaining pending decisions are listed in `docs/decision-log.md` §4. **Project owner acceptance:** Phase 01, Phase 02, Phase 03, Phase 04 and Phase 05 are **Completed** (accepted 2026-12-24). Phase 03 acceptance is for Logical/Reference Architecture only; physical engineering architecture remains unverified. Phase 05 closure assessment accepted `READY_TO_CLOSE`; ACCEPTED_ASSUMPTION/DEFERRED items remain carried forward with gates. Phase 06 has not started.
 
 ---
 
@@ -350,7 +350,7 @@ No automated tests exist in the repository and none were executed. SVG-to-PNG ex
 - Created the illustration as an editable SVG and exported PNG using Inkscape; SVG serves as the editable original design source.
 - Used a generic conceptual office building rather than reproducing the existing reference sketch or asserting Wisma TNB layout/equipment.
 - Kept all flow arrows conceptual; no inverter topology, physical wiring or equipment specifications selected.
-- Included explicit conceptual/not-engineering-drawing disclaimers and the Solar Allocation Charging limitation.
+- Included explicit conceptual/not-engineering-drawing disclaimers; policy note initially reflected the then-current Solar Allocation limitation and was later synchronised to approved Solar Surplus Charging on 2026-12-24 (see Phase 05 follow-up).
 - Excluded CHP/thermal visuals from V1 illustration; reference sketch retains CHP as reference/V2 only.
 
 ### 7. Assumptions
@@ -363,7 +363,7 @@ No automated tests exist in the repository and none were executed. SVG-to-PNG ex
 
 - Project owner review of building appearance, equipment arrangement, labels and visual clarity is required.
 - Physical engineering architecture remains unverified (topology, inverter arrangement, measurement boundaries, equipment ratings) as recorded for Phase 03.
-- Solar Allocation Charging vs Solar Surplus Charging structural comparison completed in Phase 05; final policy remains pending project owner decision (see §7).
+- Solar Allocation Charging vs Solar Surplus Charging structural comparison completed in Phase 05; Solar Surplus Charging selected by project owner 2026-12-24 and applied to `docs/04-optimization-model.md` (see §7).
 - Deferred/provisional modeling decisions remain recorded in `docs/decision-log.md`.
 
 ### 9. Human Approval Required
@@ -382,17 +382,27 @@ No automated tests exist in the repository and none were executed. SVG-to-PNG ex
 
 **Phase Number:** 05  
 **Phase Name:** Mathematical Model Review and Validation  
-**Status:** Pending Review — awaiting project owner approval and decisions
+**Status:** Completed — accepted and closed by project owner on 2026-12-24; closure assessment `READY_TO_CLOSE` accepted
 
 ### 1. Work Completed
 
 - Reviewed `docs/04-optimization-model.md` completely: objective, two-stage optimization, PV allocation, electrical energy balance, battery SOC/efficiency/limits/exclusivity, grid constraints, inverter constraints, terminal SOC, disabled battery and validation requirements.
 - Cross-checked against `docs/05-input-dataset-specification.md`, `docs/architecture/system-architecture.md`, `docs/decision-log.md`, requirements and scope documents.
 - Identified **MR-01 (High):** current electrical balance E-02 omits PV-to-battery supply while including battery charging demand; algebraically inconsistent with PV allocation and `P_charge = P_PV,charge`. Proposed correction provided in the review report; no formula changed.
-- Completed the Phase 05 structural comparison of **Solar Allocation Charging vs Solar Surplus Charging**; final policy remains pending project owner decision; no formula changed.
+- Completed the Phase 05 structural comparison of **Solar Allocation Charging vs Solar Surplus Charging**; project owner subsequently approved Solar Surplus Charging on 2026-12-24 (see §1a below).
 - Reviewed inverter topology/boundary conditions, efficiency scope, degradation cost basis, cyclic/terminal SOC feasibility, grid import sufficiency, demand-charge exclusion, charge/discharge constraints, infeasibility conditions and validation coverage.
 - Compiled the mathematical equation reference and approved assumptions in the review report.
-- Did not modify `docs/04-optimization-model.md`, create code/datasets/configuration, install dependencies or perform Git commit/push.
+- Created the owner decision brief (`docs/phase-05-owner-decision-brief.md`) and Solar Surplus Charging proposal (`docs/phase-05-solar-surplus-charging-proposal.md`).
+- Did not create code/datasets/configuration, install dependencies or perform Git commit/push during the review drafting.
+
+### 1a. Owner Decision Follow-up (2026-12-24)
+
+- Project owner approved **MR-01** (electrical energy balance correction) and **MR-02** (Solar Surplus Charging) on 2026-12-24.
+- `docs/04-optimization-model.md` was updated: §8.2/§12.1 corrected electrical balance including PV-to-battery on the supply side; §8.3/§12.2 Solar Surplus Charging formulation (PV serves building load first, battery charging only from PV surplus, no grid battery charging in V1).
+- `docs/decision-log.md` updated (D-07 resolved; D-17 added); review report, owner decision brief, proposal, architecture, dataset specification, requirements/scope, diagrams and illustration policy note aligned.
+- Common AC modeling boundary remains a temporary assumption requiring engineering verification; remaining Phase 05 technical/engineering items (D-04 to D-06, D-08, D-09; D-MR-03 to D-MR-07) remain provisional/pending.
+- No code/dataset/configuration/dependency implementation or Git commit/push was performed in this follow-up.
+- **Phase 05 closure acceptance (2026-12-24):** Project owner accepted `docs/phase-05-closure-assessment.md` with recommendation `READY_TO_CLOSE` and approved Phase 05 closure. Phase 05 is Completed. No new technical model decision was changed. ACCEPTED_ASSUMPTION items D-06, D-08 and D-MR-07 and DEFERRED items D-04, D-05, D-09 and D-MR-03 to D-MR-06 remain recorded with their phase/gate; Phase 06 has not started.
 
 ### 2. Files Created
 
@@ -421,8 +431,8 @@ No automated tests exist in the repository and none were executed. Algebraic che
 
 ### 6. Technical Decisions
 
-- Recorded MR-01 as a high-severity mathematical consistency finding; proposed correction requires project owner approval before updating `docs/04`.
-- Recorded MR-02 structural comparison; final Solar Allocation vs Solar Surplus policy remains owner decision.
+- Recorded MR-01 as a high-severity mathematical consistency finding; project owner approved the correction on 2026-12-24 and it was applied to `docs/04` (see §1a).
+- Recorded MR-02 structural comparison; project owner selected Solar Surplus Charging on 2026-12-24 and it was applied to `docs/04` (see §1a).
 - Kept inverter constraints inactive and topology-dependent; no physical topology or inverter assumption selected.
 - Retained separate tolerances ε (RM), τ (kW) and solver tolerance; no values or hidden defaults set.
 - No approved assumption was silently changed; provisional/pending items remain flagged.
@@ -435,22 +445,22 @@ No automated tests exist in the repository and none were executed. Algebraic che
 
 ### 8. Outstanding Issues
 
-- MR-01 energy-balance inconsistency requires owner decision and subsequent approved update to `docs/04-optimization-model.md`.
-- Solar Allocation Charging vs Solar Surplus Charging final policy (D-07/MR-02) requires owner decision.
-- Terminal SOC schema, tolerances, disabled battery details, degradation calibration and physical topology/inverter constraints remain provisional or pending.
+- MR-01 and MR-02 are closed by project owner approval on 2026-12-24; corrections are applied to `docs/04-optimization-model.md`.
+- ACCEPTED_ASSUMPTION items remain: D-06 (disabled-battery behavior), D-08 (common AC bus/topology temporary assumption), D-MR-07 (energy-only tariff; demand charges excluded in V1).
+- DEFERRED items remain: D-04 (terminal SOC values/config), D-05 (tolerance values/config), D-09 (degradation calibration), D-MR-03 (terminal SOC/disabled validation), D-MR-04 (tolerance governance/cost-validation policy), D-MR-05 (degradation calibration), D-MR-06 (inverter parameter mapping/topology verification).
 - No numerical model validation run is possible before Phase 06/08 implementation; review remains specification-level.
-- `docs/04` was deliberately not updated under AGENTS/model-review rule.
+- Physical engineering architecture/topology remains unverified and gated before real data or active inverter constraints.
 
 ### 9. Human Approval Required
 
-- Approve or reject proposed MR-01 correction and decide D-MR-01.
-- Decide final battery charging policy D-MR-02 (Solar Allocation vs Solar Surplus).
-- Confirm D-MR-03 to D-MR-08 and approve any subsequent update to `docs/04-optimization-model.md`.
-- Approve starting Phase 06 — Dataset Specification and Synthetic Data Preparation only after Phase 05 acceptance and required decisions.
+- MR-01 (D-MR-01) and MR-02 (D-MR-02) were approved by the project owner on 2026-12-24.
+- Phase 05 closure assessment was accepted and Phase 05 was closed on 2026-12-24.
+- Approve starting Phase 06 — Dataset Specification and Synthetic Data Preparation.
+- Remaining ACCEPTED_ASSUMPTION/DEFERRED items remain under their recorded phases/gates and do not require reopening Phase 05.
 
 ### 10. Recommended Next Phase
 
-**Phase 06 — Dataset Specification and Synthetic Data Preparation**, after Phase 05 approval and resolution of required model decisions. The six planned synthetic profiles remain planning items only; no datasets have been generated. No Phase 06 work has started.
+**Phase 06 — Dataset Specification and Synthetic Data Preparation**, pending project owner approval to start. The six planned synthetic profiles remain planning items only; no datasets have been generated. No Phase 06 work has started.
 
 ---
 
@@ -500,13 +510,18 @@ No automated tests exist in the repository and none were executed. Algebraic che
 - [x] Project owner approval of Phase 04 deliverables
 - [x] Project owner approved start of Phase 05
 
-### Phase 05 — Deliverables (created; pending approval)
+### Phase 05 — Deliverables (accepted 2026-12-24)
 
 - [x] `docs/mathematical-model-review.md` created
 - [x] Mathematical equation reference included
 - [x] Approved assumptions list included
-- [ ] Project owner decisions D-MR-01 to D-MR-08
-- [ ] Project owner approval to update `docs/04-optimization-model.md`
+- [x] `docs/phase-05-owner-decision-brief.md` created
+- [x] `docs/phase-05-solar-surplus-charging-proposal.md` created
+- [x] MR-01 electrical balance correction approved and applied to `docs/04-optimization-model.md`
+- [x] MR-02 Solar Surplus Charging approved and applied to `docs/04-optimization-model.md`
+- [x] `docs/phase-05-closure-assessment.md` created with `READY_TO_CLOSE` recommendation
+- [x] ACCEPTED_ASSUMPTION/DEFERRED items recorded with phases/gates
+- [x] Project owner accepted Phase 05 closure (2026-12-24)
 - [ ] Project owner approval to start Phase 06
 
 ### Future Phase Deliverables (not started)
