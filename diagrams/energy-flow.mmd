@@ -28,7 +28,7 @@ flowchart LR
     BESS --> DIS
   end
 
-  PVBATT -.->|accounting allocation constraint only<br/>P_charge = P_PV_charge<br/>not a verified physical electrical path| CHG
+  PVBATT -.->|accounting allocation constraint only<br/>battery charge equals PV allocation<br/>not a verified physical electrical path| CHG
 
   subgraph NOTE["Visual note — battery.enabled = false"]
     DISABLED["Battery charge/discharge = 0<br/>SOC and SOC% = null<br/>terminal SOC constraints not applied<br/>must not be displayed as SOC 0 or 0% SOC"]

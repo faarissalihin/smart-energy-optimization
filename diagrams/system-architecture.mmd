@@ -31,7 +31,7 @@ flowchart TB
     GRID -->|grid_import_kw| BUS
     BUS -->|building_load_kw| LOAD
     BUS -->|battery_charge_kw<br/>electrical balance| BESS
-    PVBATT -.->|accounting constraint (current)<br/>P_charge = P_PV_charge<br/>not verified physical electrical path| BESS
+    PVBATT -.->|current accounting constraint<br/>battery charge equals PV allocation<br/>not verified physical electrical path| BESS
 
     LIMIT["Modeling limitation<br/>Solar Allocation Charging is an accounting allocation only;<br/>it does not guarantee PV-surplus charging or verified physical topology.<br/>Grid import may serve load while PV is allocated to charging.<br/>Compare with Solar Surplus Charging in Phase 05."]
     INVNOTE["Inverter topology disclaimer<br/>no shared or separate inverter arrangement is assumed;<br/>topology-dependent inverter constraints remain inactive<br/>until verified topology and equipment specifications exist."]
