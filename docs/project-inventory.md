@@ -1,0 +1,218 @@
+# Project Inventory and Assessment
+
+**Document:** `docs/project-inventory.md`  
+**Phase:** 01 — Project Discovery and Repository Assessment  
+**Assessment date:** 2026-12-24  
+**Assessment scope:** Repository inspection only; no source code, formula, configuration or existing document was modified.
+
+---
+
+## 1. Purpose and Method
+
+This document records the complete Phase 01 inventory of the repository, the current Git state, available and missing artifacts, documented inconsistencies, and the implementability assessment of the V1 mathematical model and dataset specification.
+
+Sources reviewed:
+
+- `AGENTS.md`
+- `PROJECT-ROADMAP.md`
+- `docs/04-optimization-model.md`
+- `docs/05-input-dataset-specification.md`
+- All existing repository files and directories
+- Git status, tracked files, branches, remotes and history
+- Local Python environment and solver availability (inspection only)
+
+No optimization engine, data loader, test, sample dataset or formula was created or changed.
+
+---
+
+## 2. Repository and Git State
+
+| Item | Finding |
+|---|---|
+| Repository root | `smart-energy-optimization/` |
+| Git branch | `main` (tracks `origin/main`) |
+| Remote | `origin` → `git@github.com:faarissalihin/smart-energy-optimization.git` |
+| Latest commit | `4dd6e38` — `docs: add initial README` |
+| Tracked files | `README.md` only |
+| Untracked paths | `AGENTS.md`, `PROJECT-ROADMAP.md`, `assets/`, `config/`, `docs/` |
+| Working tree | No modified tracked files; untracked documentation and placeholder artifacts only |
+| Git actions taken | Inspection only (`git status`, `git log`, `git branch`, `git remote`, `git ls-files`); no commit, push, reset or clean |
+
+`assets/reference/office-solar-sketch.jpg` is under the untracked `assets/` path.
+
+---
+
+## 3. Existing Artifact Inventory
+
+### 3.1 Files
+
+| Path | Type | Size | Current purpose / state |
+|---|---|---:|---|
+| `README.md` | Markdown | 389 B | Initial concept description only; tracked in Git |
+| `AGENTS.md` | Markdown | 16,576 B | Persistent AI agent instructions and approval rules |
+| `PROJECT-ROADMAP.md` | Markdown | 40,525 B | 20-phase roadmap, scope, structure and status table |
+| `docs/04-optimization-model.md` | Markdown | 20,324 B | V1 MILP mathematical model, Draft v1.0, subject to engineering review |
+| `docs/05-input-dataset-specification.md` | Markdown | 15,345 B | V1 input CSV, YAML configuration and output specification, Draft v1.0 |
+| `docs/project-status.md` | Markdown | 1 B | Empty placeholder (newline only); intentionally populated during this phase |
+| `config/system_config.yaml` | YAML | 1 B | Empty placeholder (newline only); example only exists inside dataset specification |
+| `assets/reference/office-solar-sketch.jpg` | JPEG image | 124,710 B | Reference sketch of Wisma TNB with rooftop PV, battery storage and CHP; 1511×1073 px |
+
+### 3.2 Directories
+
+| Path | State |
+|---|---|
+| `src/` | Empty; no Python source files |
+| `tests/` | Empty; no tests |
+| `data/input/` | Empty; no input dataset |
+| `data/synthetic/` | Empty; no synthetic dataset |
+| `data/output/` | Empty; no optimization results |
+| `assets/reference/` | Contains only `office-solar-sketch.jpg` |
+| `config/` | Contains only the empty `system_config.yaml` placeholder |
+| `docs/` | Contains the two specifications, roadmap-related status placeholder and this inventory |
+
+### 3.3 Artifact Categories
+
+| Category | Status |
+|---|---|
+| Python source code | None |
+| Automated tests | None |
+| Sample/synthetic datasets | None |
+| Effective YAML configuration | File exists but is empty; valid example is embedded in `docs/05-input-dataset-specification.md` |
+| `requirements.txt` / `pyproject.toml` | Missing |
+| `.gitignore` | Missing |
+| Diagrams (`diagrams/`) | Directory does not exist |
+| Final illustrations / screenshots | Only the reference sketch exists under `assets/reference/` |
+| Additional documentation deliverables for Phases 02–20 | Not started |
+
+---
+
+## 4. Local Environment Check (Inspection Only)
+
+| Check | Result |
+|---|---|
+| Python | 3.12.3 available |
+| PyYAML (`yaml`) | Installed / importable |
+| Pyomo | Not installed |
+| pytest | Not installed |
+| pandas | Not installed |
+| HiGHS executable (`highs`) | Not found on `PATH` |
+
+No package was installed, upgraded or removed during this assessment.
+
+---
+
+## 5. Documentation Consistency and Implementability Assessment
+
+### 5.1 Consistent Items
+
+The following align across `PROJECT-ROADMAP.md`, `docs/04-optimization-model.md` and `docs/05-input-dataset-specification.md`:
+
+1. V1 scope: solar PV, BESS, grid import, building electrical load, hourly optimization, PV curtailment, no grid export, no CHP/thermal/AI forecasting/real-time control/multi-building.
+2. V1 daily horizon: 24 hourly intervals with timestamps representing interval starts and `+08:00` / `Asia/Kuala_Lumpur` timezone convention.
+3. Common AC modeling boundary and the distinction between PV installed capacity in kWp and hourly available PV output in kW.
+4. SOC represented as stored energy in kWh; illustrative values satisfy `0 ≤ 15 ≤ 75 ≤ 135 ≤ 150` and efficiencies `0.95` lie within `(0, 1]`.
+5. Illustrative equipment values match between roadmap §3.2, model §10 and the dataset specification YAML example.
+6. Primary objective (grid cost + degradation cost), second-stage PV curtailment minimization, energy balance, PV allocation, SOC equation, charge/discharge exclusivity, SOC limits and grid import limit are internally consistent linear MILP equations.
+7. Output column names in model §14 and dataset specification §8.1 match.
+8. Terminal SOC cyclic policy is the default/recommended baseline in all three sources, subject to feasibility testing.
+9. Solver preference is HiGHS in the roadmap, dataset specification and `AGENTS.md`; the model document lists HiGHS / GLPK as candidate solvers, which is compatible with selecting HiGHS.
+
+### 5.2 Conflicts, Gaps and Risks
+
+> **Historical record:** The table below records the original Phase 01 findings and recommendations. Follow-up resolution status is recorded in §9 and `docs/decision-log.md`; earlier path/filename recommendations in this historical table are superseded where D-01 to D-16 apply.
+
+Each item below requires resolution or confirmation before the affected later phase. No conflict was resolved silently.
+
+| ID | Severity | Issue | Source(s) | Impact and recommended resolution |
+|---|---|---|---|---|
+| INV-01 | High | **File path conflict.** Roadmap Phase 06 and §5 use `data/config/system_config.yaml` and `data/sample/*.csv`; dataset specification §2 uses `config/system_config.yaml`, `data/input/office_building_24h.csv` and `data/synthetic/`. Existing empty directories match the dataset specification (`config/`, `data/input/`, `data/synthetic/`, `data/output/`). | Roadmap Phase 06/§5; dataset spec §2 | Affects Phase 06/07 paths and exports. Recommend adopting the dataset specification (declared source of truth for formats) and aligning the roadmap target structure, or explicitly documenting path mapping. Human decision needed because roadmap deliverables change. |
+| INV-02 | Medium | **Output filename conflict.** Roadmap Phase 10 specifies fixed `data/output/optimization_results.csv` and `optimization_summary.json`; dataset spec §8 suggests timestamped `optimization_results_YYYYMMDD.csv` and `optimization_summary_YYYYMMDD.json`. | Roadmap Phase 10; dataset spec §8 | Affects export naming and tests in Phase 10. Recommend using the timestamped dataset-spec names (or documenting one canonical name plus optional alias). Human decision needed. |
+| INV-03 | High | **Terminal SOC parameters missing from configuration schema.** Model §8.11 defines `E^{terminal,min}` and `E^{terminal,target}` for `minimum` and `target` policies; dataset spec §5.2 says these values must be supplied, but the YAML example defines no keys for them. | Model §8.11; dataset spec §5.1–5.2 | Phase 06/07 cannot validate or load policies B/C without defined keys. Recommend defining keys such as `terminal_soc_minimum_kwh` / `terminal_soc_target_kwh` and validation rules. Requires schema confirmation. |
+| INV-04 | High | **Objective tolerance / numerical tolerance undefined.** Model §7.2 uses ε in `Z ≤ Z* + ε` and §12 uses τ for balance residuals, but no value or unit is documented. The YAML example only provides `feasibility_tolerance: 0.000001` without units. | Model §7.2, §12; dataset spec §5.1 | Mixing a kWh/kW balance tolerance with an RM objective tolerance is not safe. Recommend separate documented tolerances with explicit units and configuration keys. This affects mathematical behavior and requires human approval. |
+| INV-05 | High | **Disabled battery behavior unspecified.** YAML has `battery.enabled`; dataset spec §6.5 says a disabled battery must be handled consistently, but the mathematical model defines only an enabled battery (charge/discharge variables, SOC tracking, terminal SOC). | Model §5.2, §6, §8; dataset spec §5.1, §6.5 | Phase 07/08 need an explicit disabled-battery formulation (e.g., fixed variables/removed constraints, summary fields). Recommend documenting this in Phase 05 before implementation. |
+| INV-06 | High | **"Solar-only battery charging" interpretation under a common AC bus.** Constraint `P_charge = P_PV_charge` prevents counting grid energy as charging, but with a common AC bus and time-varying tariffs the model can allocate PV to the battery while importing grid for load, which is physically indistinguishable from grid-fed charging. | Model §3, §8.2, §8.3, §7.1 | Could enable unintended tariff arbitrage under non-flat tariffs. Review in Phase 05 (explicitly flagged by roadmap §Phase 05). Do not change equations without approval. |
+| INV-07 | High | **Inverter topology and measurement boundary unresolved.** All power variables are defined at a common AC bus, while PV inverter and battery inverter limits are topology-dependent and optional. Battery charge/discharge limits and efficiency paths may be AC-side or DC-side. | Model §3, §5.2, §8.9, §8.10, §15; roadmap Phase 03/05 | Needed before real data or any active inverter constraint. Phase 03 architecture and Phase 05 model review must confirm topology; currently `max_ac_output_kw: null` and no inverter constraints are active. |
+| INV-08 | Medium | **Degradation cost basis ambiguous.** Objective applies `C^{deg} × (P_charge + P_discharge) × Δt` at the common AC boundary, while "throughput" could be interpreted as AC energy or stored/internal energy. Illustrative value is 0 RM/kWh. | Model §7.1, §10 | Affects objective if degradation is enabled. Confirm cost basis and calibration in Phase 05/mathematical review; zero is documented as illustrative only. |
+| INV-09 | Low | **Battery capacity terminology.** Model §5.2 calls `E^{max}` "Nominal usable energy capacity" and §5.2 computes SOC% using `E^{max}`, while config separates `nominal_capacity_kwh: 150` from `maximum_soc_kwh: 135`. | Model §5.2, §8.5; dataset spec §5.1–5.2 | Clarify that `E^max` is nominal capacity for SOC% reporting and that usable range is `E^min..E^upper`, or revise terminology. No numerical change proposed now. |
+| INV-10 | Medium | **Negative-tariff scenario switch missing.** Dataset spec §6.4 rejects negative tariffs by default unless explicitly enabled and supported by a documented tariff scenario, but no config key exists for that scenario flag. | Dataset spec §6.4, §5.1 | Phase 07 cannot implement the exception without a configuration field. Recommend either always rejecting negative tariffs in V1 or defining an explicit opt-in key. |
+| INV-11 | Medium | **Status table pre-marks Phase 07 "In Progress — Existing implementation requires review", but `src/` and `tests/` are empty.** | Roadmap §8 | Branch inspection found no implementation in local/remote branches, tags, stashes or worktrees. The project owner confirmed no implementation exists outside the known repository; Phase 07 status is now **Not Started, 0%** and D-12/INV-11 is closed (see `docs/decision-log.md`). Phase 02–06 precede Phase 07. |
+| INV-12 | Medium | **README scope wording differs from V1.** README mentions "optional Combined Heat and Power (CHP)" and "AI-driven energy management system" as part of the current concept; V1 excludes CHP, thermal systems, AI forecasting and real-time control. | README vs `AGENTS.md` §4 and roadmap §3.1/§18 | No functional impact now, but public documentation could misstate current scope. Align README wording in a later approved documentation phase (e.g., Phase 02/19/20). Existing README was preserved. |
+| INV-13 | Medium | **Reference sketch predates V1 scope/illustration rules.** `assets/reference/office-solar-sketch.jpg` shows Wisma TNB with rooftop solar panel, battery storage and CHP, without the required disclaimer "Conceptual illustration — not an actual installed energy system." It includes V2 CHP and appears to depict equipment as installed. | Roadmap Phase 04; `AGENTS.md` §11 | Preserve as reference only. Do not use as a final Phase 04 deliverable without project owner review and clear conceptual labels; Phase 04 requires `.png`/`.svg` outputs and `docs/illustration-notes.md`. |
+| INV-14 | Medium | **Missing project dependencies and toolchain.** No `requirements.txt`, `pyproject.toml`, `.gitignore`; local environment lacks Pyomo, pytest, pandas and HiGHS. | Roadmap §5, Phase 07–09/19; `AGENTS.md` §7.2 | Phase 07+ implementation is not runnable yet. Recommend documenting pinned Python dependencies and HiGHS installation/solver requirement in the appropriate phase; add `.gitignore` before output/secret artifacts are generated. |
+| INV-15 | Low | **Illustrative sample profile does not exercise the battery.** In the dataset spec example, PV available (0–95 kW) is always below building load (380–820 kW) and tariff is flat 0.50 RM/kWh. With solar-only charging, cyclic terminal SOC and zero degradation cost, idling the battery is likely optimal and feasible; the sample does not demonstrate charge/discharge behavior. | Dataset spec §4; model §7.2, §8.3, §8.11 | Not a contradiction. Phase 06 should provide scenarios with PV surplus and/or tariff variation and terminal SOC policy tests to exercise all constraints; synthetic data must stay clearly labeled. |
+
+### 5.3 Implementability Conclusion
+
+The V1 model is a linear MILP and is structurally implementable with Pyomo and HiGHS after the issues above are resolved/approved. The data specification is sufficiently detailed to design loaders and validators, but the schema gaps (INV-03, INV-04, INV-10) and path/naming conflicts (INV-01, INV-02) must be resolved before Phase 06/07 implementation. The mathematical model is still marked **Draft — subject to engineering review**, and the roadmap requires Phase 05 review and project owner approval before implementation; no engine should be built yet.
+
+---
+
+## 6. Missing Project Components Against Roadmap
+
+| Roadmap area | Missing artifact(s) |
+|---|---|
+| Phase 01 | `docs/project-inventory.md`, populated `docs/project-status.md`, development checklist (created in this phase) |
+| Phase 02 | `docs/requirements.md`, `docs/functional-requirements.md`, `docs/non-functional-requirements.md`, `docs/scope-and-exclusions.md` |
+| Phase 03 | `docs/architecture/system-architecture.md`, `diagrams/system-architecture.mmd`, `diagrams/energy-flow.mmd` |
+| Phase 04 | `assets/images/office-building-concept.png` / `.svg`, editable source, `docs/illustration-notes.md` |
+| Phase 05 | `docs/mathematical-model-review.md`, approved assumptions list and approved model update |
+| Phase 06 | Sample CSV datasets, effective `config/system_config.yaml`, `docs/sample-data-assumptions.md` |
+| Phase 07 | `src/optimization/data_loader.py`, `data_validator.py`, `tests/test_data_loader.py`, `tests/test_data_validator.py` |
+| Phase 08 | `src/optimization/optimization_model.py`, `docs/optimization-engine.md` |
+| Phase 09 | `src/optimization/solver.py`, `docs/solver-configuration.md` |
+| Phase 10 | `result_processor.py`, `result_exporter.py`, output CSV/JSON |
+| Phase 11 | `model_verification.py`, `tests/test_optimization_constraints.py`, `docs/model-verification-report.md` |
+| Phase 12 | `src/analysis/scenario_runner.py`, `docs/scenario-analysis.md`, `data/output/scenario-comparison_YYYYMMDD_HHMMSS_<run_id>.csv` |
+| Phase 13 | `src/analysis/sensitivity_analysis.py`, `docs/sensitivity-analysis.md`, `data/output/sensitivity-results_YYYYMMDD_HHMMSS_<run_id>.csv` |
+| Phase 14 | `src/dashboard/app.py`, `src/dashboard/pages/`, `docs/dashboard-guide.md` |
+| Phase 15 | Technical diagrams in `diagrams/` and `assets/images/` |
+| Phase 16 | `tests/`, pytest configuration, `docs/testing-strategy.md`, test reports |
+| Phase 17 | `docs/performance-test-report.md`, `tests/performance/`, benchmarks |
+| Phase 18 | `docs/v2-roadmap.md`, `diagrams/v2-system-architecture.mmd`, `docs/future-ai-integration.md` |
+| Phase 19 | `README.md` finalization, `docs/installation.md`, `docs/user-guide.md`, `docs/troubleshooting.md`, dependency/tool files |
+| Phase 20 | `LICENSE`, `CONTRIBUTING.md`, `CHANGELOG.md`, release artifacts and final review |
+
+---
+
+## 7. Phase 01 Acceptance Check
+
+| Criterion | Result |
+|---|---|
+| Existing files are identified | Satisfied — see §3 |
+| Existing work is preserved | Satisfied — no existing file deleted or overwritten; only empty status placeholder populated and new inventory created |
+| Missing components are documented | Satisfied — see §6 |
+| No source code is modified without authorization | Satisfied — no source code exists and none was created/modified |
+| Conflicts between files and roadmap reported | Satisfied — see §5.2 |
+| Project owner acceptance | Phase 01 accepted as completed by project owner on 2026-12-24 |
+
+---
+
+## 8. Recommended Next Step
+
+Proceed to **Phase 02 — Requirements and Scope Definition** only after project owner approval of this assessment. Before Phase 06/07/08, resolve or explicitly defer the high-severity items (INV-01, INV-03, INV-04, INV-05, INV-06, INV-07) through Phase 02/03/05 approvals. Preserve the existing reference sketch as reference material pending Phase 04 review.
+
+---
+
+## 9. Follow-up Decision Status (2026-12-24)
+
+The project owner's Phase 01 follow-up decisions are recorded in `docs/decision-log.md`. Where this inventory's original recommended-resolution wording differs, the decision log supersedes it:
+
+| INV | Decision status | Resolution summary |
+|---|---|---|
+| INV-01 | Approved | Official directories `config/`, `data/input/`, `data/synthetic/`, `data/output/`; example/local config names defined |
+| INV-02 | Approved | Timestamped optimization output names with `_YYYYMMDD_HHMMSS_<run_id>`; CSV and JSON of one simulation share `run_id` |
+| INV-03 | Provisional | Terminal SOC schema accepted; no engineering values fixed |
+| INV-04 | Provisional | Separate ε (RM), τ (kW) and solver tolerances; no numeric values fixed; Stage 2 blocked without ε and validation not passed without τ; no hidden defaults |
+| INV-05 | Provisional | Zero battery flows when disabled; SOC/SOC% `null`; terminal SOC constraints not applied; reports/dashboard must not show SOC 0 |
+| INV-06 | Pending Engineering Validation | Compare Solar Allocation Charging vs Solar Surplus Charging in Phase 05; no formula change now |
+| INV-07 | Pending Engineering Validation | Common AC bus retained as temporary modeling assumption; no inverter constraints activated without verified topology |
+| INV-08 | Provisional | Keep AC throughput basis; zero degradation cost documented as initial-test only |
+| INV-09 | Approved | Clarify nominal capacity vs SOC operating range; keep existing SOC% formula |
+| INV-10 | Approved | Negative tariffs rejected in V1 |
+| INV-11 | Approved (Closed) | Project owner confirmed no Phase 07 implementation exists outside known repository; Phase 07 set to Not Started, 0%; D-12 closed |
+| INV-12 | Approved | README explains CHP/AI as future vision, not V1 scope |
+| INV-13 | Approved | Reference sketch retained as reference material only; not engineering drawing/evidence of installation |
+| INV-14 | Planned for Later Phase | Dependency/toolchain documentation and setup deferred to later phases; nothing installed |
+| INV-15 | Approved | Six additional synthetic profiles accepted as Phase 06 planning only; no datasets generated |
+
+Phase 02 remains Not Started and awaiting approval.
