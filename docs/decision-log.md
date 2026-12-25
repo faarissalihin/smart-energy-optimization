@@ -1,7 +1,7 @@
 # Project Decision Log
 
 **Document:** `docs/decision-log.md`  
-**Last updated:** 2026-12-24  
+**Last updated:** 2026-12-25  
 **Scope:** Project-level decisions arising from the Phase 01 follow-up review (INV-01 to INV-15).  
 **Authority:** Records decisions communicated by the project owner; unresolved matters remain pending and must not be treated as approved engineering specifications.  
 **Phase 01 status:** Completed — accepted by project owner on 2026-12-24.  
@@ -10,7 +10,8 @@
 **Phase 04 status:** Completed — conceptual illustration deliverables accepted by project owner on 2026-12-24.  
 **Phase 05 status:** Completed — project owner approved MR-01 and MR-02 on 2026-12-24, then accepted the closure assessment (`READY_TO_CLOSE`) and closed Phase 05 on 2026-12-24. ACCEPTED_ASSUMPTION/DEFERRED items remain recorded with phases/gates.  
 **Phase 06 status:** Completed — project owner accepted Phase 06 deliverables and review on 2026-12-24; F-01 and F-02 remain resolved; non-blocking/deferred items remain tracked for later phases.  
-**Phase 07 status:** Completed — project owner accepted Phase 07 deliverables and closure on 2026-12-25; R-04/R-05/R-06 resolved; R-07/R-08 remain deferred; 54 tests passed. Phase 08 has not started.
+**Phase 07 status:** Completed — project owner accepted Phase 07 deliverables and closure on 2026-12-25; R-04/R-05/R-06 resolved; R-07/R-08 remain deferred; 54 tests passed.  
+**Phase 08 status:** Completed — project owner accepted Phase 08 deliverables and final technical review (`READY_TO_ACCEPT`) on 2026-12-25 under D-22; 65 tests pass with Pyomo 6.11.0; LOW-01–LOW-03, R-07, R-08 and D-08 remain open follow-ups. Phase 09 remains pending and has not started.
 
 ---
 
@@ -42,6 +43,7 @@
 | D-19 | Phase 06 acceptance | Accept the Phase 06 corrected synthetic datasets, example configuration, deterministic generator, sample-data assumptions and dataset review; mark Phase 06 Completed. F-01 and F-02 remain resolved. No technical model decision is changed. Deferred/non-blocking items remain tracked for their assigned phases and are not marked tested. | Approved | Project owner accepted Phase 06 on 2026-12-24; `PROJECT-ROADMAP.md`, `docs/project-status.md`, `docs/phase-06-dataset-review.md` aligned; Phase 07 not started. |
 | D-20 | Phase 07 review R-04/R-05/R-06 | **R-04 Approved:** V1 daily dataset must cover one full local calendar day in `project.timezone`: first timestamp 00:00 local, last 23:00 local, all 24 records same local date, exact 60-minute spacing, timezone matching project timezone; cross-date rejected; local date/time computed in project timezone, not UTC. **R-05 Approved:** enabled battery `nominal_capacity_kwh` must be >0; zero capacity rejected even with all SOC zero; use `battery.enabled: false` when no battery. **R-06 Approved:** `battery.enabled: false` allows only `terminal_soc_policy: cyclic`; `minimum`/`target` rejected; terminal minimum/target must remain null/omitted when disabled; numeric battery values not required when disabled. R-07 and R-08 remain non-blocking/deferred. | Approved | Project owner approved 2026-12-25; `docs/05-input-dataset-specification.md` updated first; validator and regression tests updated; `docs/phase-07-review.md` records implementation and results; no mathematical model change. |
 | D-21 | Phase 07 acceptance | Accept Phase 07 deliverables and closure assessment; mark Phase 07 Completed. R-04/R-05/R-06 remain resolved. R-07 (`max_ac_output_kw` tolerance) and R-08 (`solver_feasibility_tolerance` semantics) remain deferred for later phases and are not marked tested. | Approved | Project owner accepted Phase 07 on 2026-12-25; `docs/phase-07-review.md`, `docs/phase-07-closure-assessment.md`, `docs/project-status.md`, `PROJECT-ROADMAP.md` aligned; Phase 08 not started. |
+| D-22 | Phase 08 acceptance | Accept Phase 08 deliverables (`optimization_model.py`, model-construction tests and `docs/optimization-engine.md`) and final technical review `docs/phase-08-final-review.md` (`READY_TO_ACCEPT`); mark Phase 08 Completed. No BLOCKING/HIGH/MEDIUM issues remain. LOW-01–LOW-03 test-coverage improvements, R-07 inverter-limit/tolerance, R-08 solver feasibility tolerance semantics and D-08 common AC bus/physical topology remain open follow-ups; no deferred item is marked complete without evidence. | Approved | Project owner accepted Phase 08 on 2026-12-25; `docs/project-status.md`, `PROJECT-ROADMAP.md`, `docs/project-inventory.md`, `docs/optimization-engine.md` and `docs/phase-08-final-review.md` aligned; Phase 09 remains pending/not started. |
 | D-08 | INV-07 | Keep the common AC bus as a temporary mathematical modeling assumption. Do not activate PV or battery inverter constraints unless verified topology and equipment specifications are provided. | Pending Engineering Validation | Model §3/§8.9/§8.10 and dataset specification §5.2 record the temporary assumption. |
 | D-09 | INV-08 | Retain the current AC-side throughput basis `C^deg × (P_charge + P_discharge) × Δt` in the existing formula. Document that `C^deg = 0` is only for initial technical tests and is not evidence that battery cycling has zero cost. Calibration of a non-zero value requires later engineering validation. | Provisional | Model §5.3/§7.1/§10 and dataset specification §5.2 aligned. Formula unchanged. |
 | D-10 | INV-09 | Clarify the distinction between nominal battery capacity (`E^max` / `nominal_capacity_kwh`, used as the denominator for SOC% reporting) and the operating SOC range (`E^min` to `E^upper`). Keep the existing SOC% formula `SOC_t / E^max × 100`. | Approved | Model §5.2/§8.5 and dataset specification §5.2 aligned. |
@@ -92,6 +94,7 @@ Inspection performed on 2026-12-24 (read-only Git commands; no commit, push, bra
 - **D-19 (Phase 06 acceptance):** closed — Phase 06 deliverables accepted on 2026-12-24; F-01 and F-02 resolved; Phase 06 Completed; Phase 07 not started.
 - **D-20 (Phase 07 review decisions R-04/R-05/R-06):** approved 2026-12-25 — specification, validator and regression tests updated; R-07/R-08 remain deferred; implementation accepted under D-21.
 - **D-21 (Phase 07 acceptance):** closed — Phase 07 deliverables and closure accepted on 2026-12-25; Phase 07 Completed; Phase 08 not started.
+- **D-22 (Phase 08 acceptance):** closed — Phase 08 deliverables and final technical review accepted on 2026-12-25; Phase 08 Completed; Phase 09 pending/not started.
 
 ### Phase 07 Deferred Items
 
@@ -99,6 +102,17 @@ Inspection performed on 2026-12-24 (read-only Git commands; no commit, push, bra
 |---|---|---|
 | R-07 | DEFERRED | Optional `solar.max_ac_output_kw` numerical validation tolerance; no tolerance or hidden default created; keep strict non-exceedance comparison until project owner decision in a later phase. |
 | R-08 | DEFERRED | `solver_feasibility_tolerance: null` operational semantics; no default or semantic change in Phase 07; resolve during Phase 09 solver integration. |
+
+### Phase 08 Follow-up / Deferred Items
+
+| Item | Classification / severity | Follow-up action |
+|---|---|---|
+| LOW-01 | Test coverage gap (LOW) | Add explicit assertion for the optional PV inverter constraint equation/bound (`pv_to_load_kw + pv_to_battery_kw <= max_ac_output_kw`); implementation is correct; target Phase 11/16. |
+| LOW-02 | Test coverage gap (LOW) | Add regression cases for `initial_soc_kwh > maximum_soc_kwh` and negative SOC bounds; validator checks exist; target Phase 11/16. |
+| LOW-03 | Test coverage gap (LOW) | Add explicit assertions for disabled-battery zero degradation parameter and absence of enabled-only parameters; model behavior is correct; target Phase 11/16. |
+| R-07 | DEFERRED | Verify optional PV inverter limit/tolerance semantics; strict comparison retained; no hidden numeric tolerance; decision required in a later approved phase. |
+| R-08 | DEFERRED | Resolve `solver_feasibility_tolerance: null` semantics during Phase 09 solver integration; no hidden default. |
+| D-08 | PENDING ENGINEERING VALIDATION / ACCEPTED ASSUMPTION | Verify common AC bus and physical AC/DC topology, inverter arrangement/boundary and equipment ratings before real-data use or activating inverter constraints. |
 
 ### Phase 05 Closure — Carried Items (ACCEPTED_ASSUMPTION / DEFERRED)
 
@@ -115,4 +129,4 @@ Inspection performed on 2026-12-24 (read-only Git commands; no commit, push, bra
 | D-MR-05 | DEFERRED | Degradation-cost calibration deferred to engineering validation before real economic analysis. |
 | D-MR-06 | DEFERRED | Inverter constraint activation and parameter mapping depend on verified topology/equipment; V1 keeps inverter constraints inactive. |
 
-Phase 02 deliverables were accepted by the project owner on 2026-12-24. Phase 03 Logical/Reference Architecture and diagrams were accepted by the project owner on 2026-12-24; physical engineering architecture remains unverified. Phase 04 conceptual illustration deliverables were accepted on 2026-12-24. Phase 05 review report, MR-01/MR-02 decisions, model updates and closure assessment were accepted/closed on 2026-12-24. Phase 06 corrected synthetic datasets, example configuration, deterministic generator, assumptions and review were accepted and Phase 06 was marked Completed on 2026-12-24. Phase 07 data loader, validator, automated tests, review and closure assessment were accepted and Phase 07 was marked Completed on 2026-12-25. R-07 and R-08 remain deferred; Phase 08 has not started.
+Phase 02 deliverables were accepted by the project owner on 2026-12-24. Phase 03 Logical/Reference Architecture and diagrams were accepted by the project owner on 2026-12-24; physical engineering architecture remains unverified. Phase 04 conceptual illustration deliverables were accepted on 2026-12-24. Phase 05 review report, MR-01/MR-02 decisions, model updates and closure assessment were accepted/closed on 2026-12-24. Phase 06 corrected synthetic datasets, example configuration, deterministic generator, assumptions and review were accepted and Phase 06 was marked Completed on 2026-12-24. Phase 07 data loader, validator, automated tests, review and closure assessment were accepted and Phase 07 was marked Completed on 2026-12-25. Phase 08 optimization model construction, model-construction tests, engine documentation and final technical review (`READY_TO_ACCEPT`) were accepted and Phase 08 was marked Completed on 2026-12-25 (D-22). LOW-01–LOW-03, R-07, R-08 and D-08 remain open follow-ups. Phase 09 remains pending and has not started.

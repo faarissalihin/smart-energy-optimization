@@ -1,7 +1,7 @@
 # Project Status
 
-**Last updated:** 2026-12-24  
-**Current phase:** Phase 07 — Data Loader and Data Validator (Completed and accepted 2026-12-25); Phase 08 not started  
+**Last updated:** 2026-12-25  
+**Current phase:** Phase 08 — Optimization Engine Development (Completed and accepted 2026-12-25); Phase 09 Pending/Not Started  
 **Assessment document:** `docs/project-inventory.md`  
 **Decision log:** `docs/decision-log.md`
 
@@ -18,8 +18,8 @@
 | 05 | Mathematical Model Review | Completed | 100% | MR-01/MR-02 approved 2026-12-24; closure assessment accepted 2026-12-24; ACCEPTED_ASSUMPTION/DEFERRED items carried forward with gates; Phase 06 not started |
 | 06 | Dataset Preparation | Completed | 100% | Ten synthetic CSVs, example config, deterministic generator, assumptions and review accepted by project owner 2026-12-24; F-01/F-02 resolved; Phase 07 not started |
 | 07 | Data Loader and Validator | Completed | 100% | `data_loader.py`, `data_validator.py`, tests, review and closure assessment accepted by project owner 2026-12-25; R-04/R-05/R-06 resolved; 54 tests passed; R-07/R-08 deferred; Phase 08 not started |
-| 08 | Optimization Engine | Not Started | 0% | |
-| 09 | Solver Integration | Not Started | 0% | |
+| 08 | Optimization Engine | Completed | 100% | `optimization_model.py`, `tests/test_optimization_model.py`, `docs/optimization-engine.md` and `docs/phase-08-final-review.md` accepted by project owner 2026-12-25 (D-22); 65 tests pass with Pyomo 6.11.0; LOW-01–LOW-03, R-07, R-08 and D-08 remain follow-ups; Phase 09 not started |
+| 09 | Solver Integration | Not Started | 0% | Pending — not started; R-08 `solver_feasibility_tolerance` semantics to resolve during implementation |
 | 10 | Results Processing | Not Started | 0% | Timestamped output filenames `_YYYYMMDD_HHMMSS_<run_id>` approved; CSV/JSON share run_id |
 | 11 | Model Verification | Not Started | 0% | |
 | 12 | Scenario Comparison | Not Started | 0% | |
@@ -141,7 +141,7 @@ Files modified in this follow-up: `PROJECT-ROADMAP.md`, `AGENTS.md`, `README.md`
 
 Tests executed: none (documentation-only changes; no automated tests exist). Test results: 0 passed, 0 failed, 0 skipped (not applicable).
 
-Remaining pending decisions are listed in `docs/decision-log.md` §4. **Project owner acceptance:** Phase 01, Phase 02, Phase 03, Phase 04, Phase 05, Phase 06 and Phase 07 are **Completed** (Phase 07 accepted 2026-12-25). Phase 03 acceptance is for Logical/Reference Architecture only; physical engineering architecture remains unverified. Phase 05 closure assessment accepted `READY_TO_CLOSE`; ACCEPTED_ASSUMPTION/DEFERRED items remain carried forward with gates. Phase 06 accepted and completed 2026-12-24 (F-01 and F-02 resolved). Phase 07 accepted and completed 2026-12-25 (R-04/R-05/R-06 resolved; R-07/R-08 deferred); Phase 08 has not started.
+Remaining pending decisions are listed in `docs/decision-log.md` §4. **Project owner acceptance:** Phase 01, Phase 02, Phase 03, Phase 04, Phase 05, Phase 06 and Phase 07 are **Completed** (Phase 07 accepted 2026-12-25). Phase 03 acceptance is for Logical/Reference Architecture only; physical engineering architecture remains unverified. Phase 05 closure assessment accepted `READY_TO_CLOSE`; ACCEPTED_ASSUMPTION/DEFERRED items remain carried forward with gates. Phase 06 accepted and completed 2026-12-24 (F-01 and F-02 resolved). Phase 07 accepted and completed 2026-12-25 (R-04/R-05/R-06 resolved; R-07/R-08 deferred); Phase 08 accepted and completed 2026-12-25 (D-22; LOW-01–LOW-03, R-07, R-08 and D-08 remain follow-ups); Phase 09 remains pending and has not started.
 
 ---
 
@@ -551,11 +551,13 @@ No source-code test suite exists yet. Data validation checks were executed using
 
 ### 10. Recommended Next Phase
 
-**Phase 07 — Data Loader and Data Validator** was started after Phase 06 acceptance and was accepted/completed by the project owner on 2026-12-25 (see §9). Phase 08 has not started.
+**Phase 07 — Data Loader and Data Validator** was started after Phase 06 acceptance and was accepted/completed by the project owner on 2026-12-25 (see §9). Phase 08 was subsequently completed and accepted on 2026-12-25 (see §10); Phase 09 remains pending and has not started.
 
 ---
 
 ## 9. Phase 07 Completion Report
+
+> **Historical record:** This report records Phase 07 closure on 2026-12-25. Phase 08 has since been completed and accepted (see §10); Phase 09 remains pending/not started.
 
 **Phase Number:** 07  
 **Phase Name:** Data Loader and Data Validator  
@@ -650,11 +652,124 @@ No optimization/solver tests were run (no solver implementation in Phase 07).
 
 ### 10. Recommended Next Phase
 
-**Phase 08 — Optimization Engine Development**, pending project owner approval to start. No Phase 08 work has started.
+**Phase 08 — Optimization Engine Development** was pending project owner approval to start at Phase 07 closure; it was subsequently completed and accepted on 2026-12-25 (see §10). Phase 09 remains pending and has not started.
 
 ---
 
-## 10. Development Checklist
+## 10. Phase 08 Completion Report
+
+**Phase Number:** 08  
+**Phase Name:** Optimization Engine Development  
+**Status:** Completed — accepted by project owner on 2026-12-25 (D-22)
+
+### 1. Work Completed
+
+- Implemented the approved V1 MILP model construction in `src/optimization/optimization_model.py` using Pyomo:
+  - time index `T = {1, ..., N}`, interval length `delta_t_hours` derived from configuration, and validated input parameters;
+  - documented decision variables with non-negative domains, SOC bounds and binary battery operating mode;
+  - PV allocation balance, MR-01 corrected electrical energy balance, MR-02 Solar Surplus Charging constraints, grid import limit and optional PV inverter limit;
+  - battery charging/discharging power limits, mutual-exclusion mode constraints, SOC dynamics using charge/discharge efficiencies and terminal SOC policies (`cyclic`, `minimum`, `target`);
+  - disabled-battery behavior: zero-fixed flows, omitted SOC/mode/terminal constraints, no degradation cost term;
+  - Stage 1 cost-minimization objective and Stage 2 PV-curtailment model with an explicitly configured `stage2_objective_tolerance_rm` and Stage 1 cost limit; Stage 2 refuses to build when ε is unset;
+  - clear `ModelBuildError` for missing/invalid Stage 2 inputs, invalid stage, interval count mismatch; configuration validation occurs before construction.
+- Kept model construction separate from solver execution: no solver is imported, configured or executed in Phase 08.
+- Added independent model-construction tests in `tests/test_optimization_model.py` (11 tests) using Pyomo without solving; tests check documented variable/constraint names, bounds, feasible dispatch equations and cost, MR-01 balance, terminal SOC policies, disabled battery, optional inverter limit and Stage 2 behavior.
+- Created `docs/optimization-engine.md` documenting API, dependency (Pyomo; tested 6.11.0), equations-to-Pyomo mapping, disabled-battery behavior, Stage 2 tolerance handling, solver separation, tests and limitations.
+- Completed final technical review in `docs/phase-08-final-review.md` (`READY_TO_ACCEPT`); no BLOCKING/HIGH/MEDIUM issues found; LOW-01–LOW-03 test-coverage improvements and R-07/R-08/D-08 follow-ups recorded.
+- Did not modify mathematical model, synthetic CSV data, example configuration, generator script, data loader, data validator, solver or results processing.
+
+### 2. Files Created
+
+| File | Purpose |
+|---|---|
+| `src/optimization/optimization_model.py` | Pyomo V1 MILP model construction for Stage 1 and Stage 2 |
+| `tests/test_optimization_model.py` | Independent model-construction and constraint tests (11 tests; require Pyomo) |
+| `docs/optimization-engine.md` | Optimization engine documentation, mappings, tests and limitations |
+| `docs/phase-08-final-review.md` | Final technical review report; `READY_TO_ACCEPT`; follow-up items recorded |
+
+### 3. Files Modified
+
+- `docs/project-status.md` — Phase 08 status, completion report and checklist updated for acceptance.
+- `PROJECT-ROADMAP.md` — status table updated to Phase 08 Completed.
+- `docs/project-inventory.md` — Phase 08 deliverables updated to accepted/completed.
+- `docs/decision-log.md` — D-22 records Phase 08 acceptance; status notes and follow-up items updated.
+- `docs/optimization-engine.md` — status updated to accepted/completed.
+
+### 4. Tests Executed
+
+Commands:
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+In the default interpreter (Pyomo not installed):
+
+- 65 tests discovered: **54 passed, 0 failed, 11 skipped** (model tests skipped with explicit "Pyomo is not installed" reason).
+
+In an isolated environment with Pyomo 6.11.0:
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+- **65 tests executed: 65 passed, 0 failed, 0 skipped (OK).**
+
+### 5. Test Results
+
+- Tests executed with Pyomo 6.11.0: 65
+- Passed: 65
+- Failed: 0
+- Skipped: 0
+- Default environment without Pyomo: 54 passed, 11 model tests skipped (not reported as passed).
+
+Additional validation:
+- All 10 synthetic CSV datasets validate against `config/system_config.example.yaml`.
+- The V1 model builds for `data/synthetic/daily_input.csv` with the example configuration and contains the documented variables/constraints.
+
+### 6. Technical Decisions
+
+- Model construction uses Pyomo `ConcreteModel`; equations are traceable to `docs/04` and use documented variable names from `docs/04` §14.
+- `battery_mode` is binary; all power variables are continuous and non-negative; SOC bounds are `[minimum_soc_kwh, maximum_soc_kwh]`.
+- Disabled battery keeps zero-fixed flow variables for compatibility with common balance constraints but omits SOC, mode, battery limits and terminal SOC constraint per `docs/04` §8.12.
+- Optional PV inverter limit is created only when `solar.max_ac_output_kw` is non-null, matching `docs/04` §8.9 and D-08; no hidden tolerance is applied (R-07 remains deferred).
+- Stage 2 uses `Z <= Z* + epsilon` with no default ε; no validation residual tolerance τ is used in model construction.
+- No solver is called; solver selection, HiGHS integration, status handling and runtime recording remain Phase 09.
+
+### 7. Assumptions
+
+- Inputs are validated intervals/configuration from Phase 07; model construction does not reimplement data loading or CSV validation.
+- All test inputs are synthetic/illustrative; no actual building data or equipment ratings are used.
+- The common AC bus remains a temporary modeling assumption (D-08); no physical inverter topology or battery inverter rating is inferred.
+- Pyomo is required for model construction and model tests; dependency pinning/full toolchain documentation remains tracked under D-16 and later phases.
+
+### 8. Outstanding Issues and Follow-ups
+
+- Phase 08 is accepted and completed on 2026-12-25 under D-22; final technical review `docs/phase-08-final-review.md` is `READY_TO_ACCEPT`.
+- No solver integration or solver execution (Phase 09); no model results, optimality/infeasibility verification, result export (Phase 10) or post-solve residual validation (Phase 11).
+- **LOW-01 (test coverage):** add explicit assertion for the PV inverter constraint equation/bound in Phase 11/16 verification tests; implementation is already correct.
+- **LOW-02 (test coverage):** add regression cases for `initial_soc_kwh > maximum_soc_kwh` and negative SOC bounds; validator checks exist and were verified read-only.
+- **LOW-03 (test coverage):** add explicit assertions for the disabled-battery zero degradation parameter and absence of enabled-only parameters; model behavior is already correct.
+- **R-07 deferred:** optional `solar.max_ac_output_kw` numeric tolerance/inverter limit verification is not resolved; strict comparison remains, example config keeps `null`.
+- **R-08 deferred to Phase 09:** `solver_feasibility_tolerance: null` semantics remain unset with no hidden default.
+- **D-08 pending engineering validation:** common AC bus remains a temporary assumption; physical AC/DC topology, inverter arrangement/boundary and equipment ratings are unverified.
+- Phase 05 carried ACCEPTED_ASSUMPTION/DEFERRED items remain recorded with their phase/gates.
+- Default interpreter lacks Pyomo; model tests are skipped there and require Pyomo installation to execute.
+
+### 9. Human Approval Required
+
+- Phase 08 deliverables and final review were accepted by the project owner on 2026-12-25 (D-22).
+- Approve starting Phase 09 — Solver Integration; R-08 must be resolved during Phase 09 solver configuration.
+- R-07 and D-08 remain deferred/pending and require decisions or engineering validation before their respective uses.
+- LOW-01–LOW-03 remain non-blocking test-coverage follow-ups for Phase 11/16.
+
+### 10. Recommended Next Phase
+
+**Phase 09 — Solver Integration**, pending project owner approval to start; not started. It should configure/check HiGHS, execute Stage 1 and Stage 2 models, capture solver status/termination/runtime, handle infeasibility/unbounded/solver errors clearly, and resolve R-08 without hidden defaults.
+
+---
+
+## 11. Development Checklist
 
 ### Phase 01 — Completed Deliverables (accepted 2026-12-24)
 
@@ -738,11 +853,20 @@ No optimization/solver tests were run (no solver implementation in Phase 07).
 - [x] `docs/phase-07-closure-assessment.md` created
 - [x] Automated validation tests: 54 passed, 0 failed, 0 skipped
 - [x] Project owner approval of Phase 07 deliverables (2026-12-25)
-- [ ] Project owner approval to start Phase 08 (Phase 08 remains Not Started)
+- [x] Project owner approval to start Phase 08
+
+### Phase 08 — Deliverables (accepted 2026-12-25)
+
+- [x] `src/optimization/optimization_model.py` created
+- [x] `tests/test_optimization_model.py` created
+- [x] `docs/optimization-engine.md` created
+- [x] `docs/phase-08-final-review.md` created (`READY_TO_ACCEPT`)
+- [x] Automated tests: 65 passed with Pyomo 6.11.0; 54 passed/11 skipped in default interpreter without Pyomo
+- [x] Project owner review and acceptance of Phase 08 deliverables (2026-12-25, D-22)
+- [ ] Project owner approval to start Phase 09 (Phase 09 remains Pending/Not Started)
 
 ### Future Phase Deliverables (not started)
 
-- [ ] Phase 08 — Optimization model and engine documentation
 - [ ] Phase 09 — HiGHS solver integration and documentation
 - [ ] Phase 10 — Result processing, export and outputs
 - [ ] Phase 11 — Model verification and constraints tests

@@ -1318,8 +1318,8 @@ Recommended format:
 | 05 | Mathematical Model Review | Completed | 100% | MR-01/MR-02 approved 2026-12-24; closure assessment accepted 2026-12-24; ACCEPTED_ASSUMPTION/DEFERRED items carried forward with gates; Phase 06 not started |
 | 06 | Dataset Preparation | Completed | 100% | Ten synthetic CSVs, example config, deterministic generator, assumptions and review accepted by project owner 2026-12-24; F-01/F-02 resolved; Phase 07 not started |
 | 07 | Data Loader and Validator | Completed | 100% | `data_loader.py`, `data_validator.py`, tests, review and closure assessment accepted 2026-12-25; R-04/R-05/R-06 resolved; 54 tests passed; R-07/R-08 deferred; Phase 08 not started |
-| 08 | Optimization Engine | Not Started | 0% | |
-| 09 | Solver Integration | Not Started | 0% | |
+| 08 | Optimization Engine | Completed | 100% | `optimization_model.py`, model tests, `docs/optimization-engine.md` and `docs/phase-08-final-review.md` accepted by project owner 2026-12-25 (D-22); V1 MILP model construction implemented; 65 tests pass with Pyomo 6.11.0; LOW-01–LOW-03, R-07, R-08 and D-08 remain follow-ups; Phase 09 not started |
+| 09 | Solver Integration | Not Started | 0% | Pending — not started; R-08 `solver_feasibility_tolerance` semantics to resolve during implementation |
 | 10 | Results Processing | Not Started | 0% | |
 | 11 | Model Verification | Not Started | 0% | |
 | 12 | Scenario Comparison | Not Started | 0% | |

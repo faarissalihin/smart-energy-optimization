@@ -4,3 +4,8 @@ docs/phase-05-owner-decision-brief.md
 # Python cache files
 __pycache__/
 *.py[cod]
+
+# Local virtual environments and test caches
+.venv/
+venv/
+.pytest_cache/
