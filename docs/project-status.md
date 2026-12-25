@@ -1,7 +1,7 @@
 # Project Status
 
 **Last updated:** 2026-12-24  
-**Current phase:** Phase 06 — Dataset Specification and Synthetic Data Preparation (Completed and accepted 2026-12-24); Phase 07 not started  
+**Current phase:** Phase 07 — Data Loader and Data Validator (Completed and accepted 2026-12-25); Phase 08 not started  
 **Assessment document:** `docs/project-inventory.md`  
 **Decision log:** `docs/decision-log.md`
 
@@ -17,7 +17,7 @@
 | 04 | Building Illustration | Completed | 100% | Conceptual SVG/PNG illustration and notes accepted by project owner 2026-12-24 |
 | 05 | Mathematical Model Review | Completed | 100% | MR-01/MR-02 approved 2026-12-24; closure assessment accepted 2026-12-24; ACCEPTED_ASSUMPTION/DEFERRED items carried forward with gates; Phase 06 not started |
 | 06 | Dataset Preparation | Completed | 100% | Ten synthetic CSVs, example config, deterministic generator, assumptions and review accepted by project owner 2026-12-24; F-01/F-02 resolved; Phase 07 not started |
-| 07 | Data Loader and Validator | Not Started | 0% | Owner confirmed no implementation outside known repository; D-12/INV-11 closed. Phase 02–06 precede Phase 07 |
+| 07 | Data Loader and Validator | Completed | 100% | `data_loader.py`, `data_validator.py`, tests, review and closure assessment accepted by project owner 2026-12-25; R-04/R-05/R-06 resolved; 54 tests passed; R-07/R-08 deferred; Phase 08 not started |
 | 08 | Optimization Engine | Not Started | 0% | |
 | 09 | Solver Integration | Not Started | 0% | |
 | 10 | Results Processing | Not Started | 0% | Timestamped output filenames `_YYYYMMDD_HHMMSS_<run_id>` approved; CSV/JSON share run_id |
@@ -141,7 +141,7 @@ Files modified in this follow-up: `PROJECT-ROADMAP.md`, `AGENTS.md`, `README.md`
 
 Tests executed: none (documentation-only changes; no automated tests exist). Test results: 0 passed, 0 failed, 0 skipped (not applicable).
 
-Remaining pending decisions are listed in `docs/decision-log.md` §4. **Project owner acceptance:** Phase 01, Phase 02, Phase 03, Phase 04, Phase 05 and Phase 06 are **Completed** (accepted 2026-12-24). Phase 03 acceptance is for Logical/Reference Architecture only; physical engineering architecture remains unverified. Phase 05 closure assessment accepted `READY_TO_CLOSE`; ACCEPTED_ASSUMPTION/DEFERRED items remain carried forward with gates. Phase 06 accepted and completed 2026-12-24 (F-01 and F-02 resolved); Phase 07 has not started.
+Remaining pending decisions are listed in `docs/decision-log.md` §4. **Project owner acceptance:** Phase 01, Phase 02, Phase 03, Phase 04, Phase 05, Phase 06 and Phase 07 are **Completed** (Phase 07 accepted 2026-12-25). Phase 03 acceptance is for Logical/Reference Architecture only; physical engineering architecture remains unverified. Phase 05 closure assessment accepted `READY_TO_CLOSE`; ACCEPTED_ASSUMPTION/DEFERRED items remain carried forward with gates. Phase 06 accepted and completed 2026-12-24 (F-01 and F-02 resolved). Phase 07 accepted and completed 2026-12-25 (R-04/R-05/R-06 resolved; R-07/R-08 deferred); Phase 08 has not started.
 
 ---
 
@@ -551,11 +551,110 @@ No source-code test suite exists yet. Data validation checks were executed using
 
 ### 10. Recommended Next Phase
 
-**Phase 07 — Data Loader and Data Validator**, pending project owner approval to start. No Phase 07 work has started.
+**Phase 07 — Data Loader and Data Validator** was started after Phase 06 acceptance and was accepted/completed by the project owner on 2026-12-25 (see §9). Phase 08 has not started.
 
 ---
 
-## 9. Development Checklist
+## 9. Phase 07 Completion Report
+
+**Phase Number:** 07  
+**Phase Name:** Data Loader and Data Validator  
+**Status:** Completed — accepted by project owner on 2026-12-25
+
+### 1. Work Completed
+
+- Implemented raw CSV loading (`load_csv_dataset`) and YAML configuration loading (`load_yaml_config`) in `src/optimization/data_loader.py`, with explicit `DataLoadError` handling for missing/unreadable/malformed files, duplicate CSV headers, invalid YAML and non-mapping YAML.
+- Implemented dataset and configuration validation in `src/optimization/data_validator.py`:
+  - Exact required CSV columns and column order; unexpected/missing column rejection.
+  - Exactly 24 hourly records, consecutive one-hour timestamps, consistent timezone offset and project-timezone validation, duplicate/out-of-order detection.
+  - Missing/empty value detection (no silent zero filling), numeric/finite/non-negative validation, unit-column enforcement and optional configured PV AC output limit check.
+  - Configuration validation for project/timezone, simulation horizon/interval/terminal SOC schema, solar configuration, battery enabled/disabled and bounds/efficiency/power rules, grid import/export rules, optimization solver/objective/tolerance types, and output flags.
+  - Return of typed `ValidatedInterval` records with parsed timestamps and numeric values.
+- Added automated tests in `tests/test_data_loader.py` and `tests/test_data_validator.py` using standard-library `unittest` (pytest is not installed in the current environment; tests are compatible with unittest discovery).
+- Focused review hardening: enforced exact column structure on every CSV row (not only first row), rejected blank/whitespace CSV header column names with clear errors, improved unavailable-timezone-database error message, added regression tests and created `docs/phase-07-review.md`.
+- Implemented owner decisions D-20/R-04/R-05/R-06 after updating `docs/05-input-dataset-specification.md`: full local calendar-day validation in project timezone (00:00–23:00 same local date, cross-date rejected), enabled battery nominal capacity > 0, disabled battery only `cyclic` terminal SOC policy with null/omitted terminal values; added regression tests; 54 tests pass.
+- Did not modify data CSV files, generator scripts, example config, mathematical model, solver implementation or prior decision-log technical decisions.
+
+### 2. Files Created
+
+| File | Purpose |
+|---|---|
+| `src/optimization/__init__.py` | Package marker for V1 optimization modules |
+| `src/optimization/data_loader.py` | Raw CSV/YAML loading with explicit load errors |
+| `src/optimization/data_validator.py` | CSV/YAML validation and typed interval records |
+| `tests/test_data_loader.py` | Loader tests (10 tests) |
+| `tests/test_data_validator.py` | Validator tests covering CSV and configuration rules (44 tests) |
+| `docs/phase-07-review.md` | Focused review report, issues, fixes, added tests and owner decisions |
+
+### 3. Files Modified
+
+- `docs/project-status.md` — Phase 07 status, completion report and checklist.
+- `PROJECT-ROADMAP.md` — status table updated to Phase 07 Pending Review.
+- `docs/decision-log.md` — phase status note updated.
+- `docs/project-inventory.md` — Phase 07 deliverables recorded.
+- `.gitignore` — added Python cache exclusions (`__pycache__/`, `*.py[cod]`).
+
+### 4. Tests Executed
+
+Command:
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+Result: **54 tests ran, all passed (OK)**.
+
+Coverage includes:
+- Loader: CSV row/order loading, YAML config loading, missing files, empty/duplicate headers, invalid YAML syntax, non-mapping YAML.
+- Validator CSV: all 10 synthetic CSVs with example config, typed parsing, missing/unexpected/reordered columns, missing/None values, invalid/NaN/infinity/negative numerics, duplicate timestamps, irregular intervals, naive/inconsistent timezone offsets, wrong record count, out-of-order timestamps, configured PV AC output limit.
+- Validator config: valid example config, missing section, battery bounds/efficiency/power/degradation validation, solar configuration, grid import/export rules, terminal SOC policies/contradictions/bounds, simulation horizon/interval, solver/objective/tolerance validation, null/missing tolerance behavior, minimal disabled-battery config.
+
+No optimization/solver tests were run (no solver implementation in Phase 07).
+
+### 5. Test Results
+
+- Tests executed: 54
+- Passed: 54
+- Failed: 0
+- Skipped: 0
+
+### 6. Technical Decisions
+
+- Kept loading separate from validation; loader preserves raw values and never fills missing data.
+- Validator rejects unexpected columns and wrong column order for the V1 schema and returns typed `ValidatedInterval` objects.
+- Missing required values remain errors; no zero filling or silent default substitution.
+- Tolerance keys may be `null`/unset; numeric values are validated as finite non-negative values; no hidden defaults are inserted.
+- `battery.enabled: false` permits minimal battery configuration; numeric battery fields are required only when enabled. Terminal SOC schema is still validated; terminal constraints application remains model behavior (D-06/D-MR-03).
+- `solar.input_power_boundary` must be `"ac"` for the V1 AC modeling boundary; `max_ac_output_kw: null` means inactive limit, non-null values must be finite/non-negative and CSV PV values must not exceed them.
+- Recognized solvers are `highs` and `glpk`; unknown names are rejected; `grid.export_enabled` must be false and import enabled for normal V1 operation.
+
+### 7. Assumptions
+
+- Synthetic CSV/config files remain the only test inputs; no actual building data or equipment specifications are used.
+- No physical topology, inverter availability or solver availability is verified by this phase.
+- Tests use standard-library `unittest` because pytest is not installed; dependency documentation/pinning remains for Phase 09/19 (D-16).
+
+### 8. Outstanding Issues
+
+- Phase 07 is accepted and completed on 2026-12-25; R-04, R-05 and R-06 are resolved (D-20); closure assessment accepted (D-21).
+- **R-07 deferred:** optional `max_ac_output_kw` tolerance is not configured; strict non-exceedance comparison remains; no hidden tolerance added.
+- **R-08 deferred to Phase 09:** `solver_feasibility_tolerance: null` semantics remain unset with no hidden default.
+- Phase 05 carried ACCEPTED_ASSUMPTION/DEFERRED items remain recorded with their phases/gates.
+- No optimization engine, solver integration or actual building data validation has been performed; Phase 08/09 remain unstarted.
+
+### 9. Human Approval Required
+
+- Phase 07 deliverables were accepted by the project owner on 2026-12-25.
+- Approve starting Phase 08 — Optimization Engine Development.
+- R-07 and R-08 remain deferred and require decisions in their assigned later phases.
+
+### 10. Recommended Next Phase
+
+**Phase 08 — Optimization Engine Development**, pending project owner approval to start. No Phase 08 work has started.
+
+---
+
+## 10. Development Checklist
 
 ### Phase 01 — Completed Deliverables (accepted 2026-12-24)
 
@@ -626,11 +725,23 @@ No source-code test suite exists yet. Data validation checks were executed using
 - [x] `docs/phase-06-dataset-review.md` created; F-01/F-02 resolved; recommendation `READY_TO_ACCEPT`
 - [x] CSV/YAML schema, timestamp and scenario-characteristic checks passed
 - [x] Project owner acceptance of Phase 06 (2026-12-24)
-- [ ] Project owner approval to start Phase 07 (Phase 07 remains Not Started)
+- [x] Project owner approved start of Phase 07
+
+### Phase 07 — Deliverables (accepted 2026-12-25)
+
+- [x] `src/optimization/__init__.py` created
+- [x] `src/optimization/data_loader.py` created
+- [x] `src/optimization/data_validator.py` created
+- [x] `tests/test_data_loader.py` created
+- [x] `tests/test_data_validator.py` created
+- [x] `docs/phase-07-review.md` created
+- [x] `docs/phase-07-closure-assessment.md` created
+- [x] Automated validation tests: 54 passed, 0 failed, 0 skipped
+- [x] Project owner approval of Phase 07 deliverables (2026-12-25)
+- [ ] Project owner approval to start Phase 08 (Phase 08 remains Not Started)
 
 ### Future Phase Deliverables (not started)
 
-- [ ] Phase 07 — Data loader, validator and tests
 - [ ] Phase 08 — Optimization model and engine documentation
 - [ ] Phase 09 — HiGHS solver integration and documentation
 - [ ] Phase 10 — Result processing, export and outputs

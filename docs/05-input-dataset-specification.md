@@ -88,9 +88,16 @@ The implementation must not silently mix timestamps with different timezone conv
 
 V1 uses hourly intervals.
 
-For a full 24-hour daily simulation, the dataset must contain 24 consecutive records with one-hour spacing.
+For a full 24-hour daily simulation, the dataset must contain 24 consecutive records with one-hour spacing covering one complete local calendar day in `project.timezone`:
 
-A missing hour, duplicated timestamp or irregular interval must be detected by the validator.
+- The first record must start at 00:00 local time.
+- The last record must start at 23:00 local time.
+- All 24 records must fall on the same local calendar date.
+- Each record must have exactly 60-minute spacing.
+- Timestamps must use the timezone corresponding to `project.timezone`; local date/time boundaries are evaluated in `project.timezone`, not UTC.
+- Datasets spanning two local calendar dates are not accepted for the V1 daily simulation.
+
+A missing hour, duplicated timestamp, irregular interval, non-midnight start, non-23:00 end or cross-date daily dataset must be detected by the validator.
 
 The implementation must not silently fill missing records with zero.
 
@@ -197,7 +204,7 @@ output:
 
 **Battery**
 
-- `nominal_capacity_kwh` represents nominal battery capacity \(E^{max}\) and is the denominator for SOC% reporting; it is not the upper operating SOC limit.
+- `nominal_capacity_kwh` represents nominal battery capacity \(E^{max}\) and is the denominator for SOC% reporting; it is not the upper operating SOC limit. When `battery.enabled: true`, `nominal_capacity_kwh` must be greater than zero. If no battery is used, set `battery.enabled: false`.
 - `minimum_soc_kwh` and `maximum_soc_kwh` define permitted stored energy (\(E^{min}\) and \(E^{upper}\)) and may define an operating range narrower than the nominal capacity (INV-09).
 - `initial_soc_kwh` defines the starting stored energy.
 - Charging and discharging power limits are expressed in kW.
@@ -237,7 +244,7 @@ Provisional schema (INV-03; recorded in `docs/decision-log.md`):
 - `minimum`: requires `simulation.terminal_soc_minimum_kwh`; value must be finite and satisfy \(E^{min}\leq value\leq E^{upper}\).
 - `target`: requires `simulation.terminal_soc_target_kwh`; value must be finite and satisfy \(E^{min}\leq value\leq E^{upper}\).
 - The implementation must reject missing, unknown or contradictory terminal SOC configuration. No engineering value is pre-set.
-- When `battery.enabled: false`, battery terminal SOC constraints are not applied (INV-05).
+- When `battery.enabled: false`, battery terminal SOC constraints are not applied (INV-05). For a disabled battery, only `terminal_soc_policy: cyclic` is allowed; `minimum` and `target` policies are contradictory and must be rejected. `terminal_soc_minimum_kwh` and `terminal_soc_target_kwh` must remain `null` or omitted when the battery is disabled. Numeric battery parameters are not required when disabled.
 
 ## 6. Input Validation Rules
 
@@ -252,7 +259,8 @@ The data validator must check the following.
 - Timestamps use a consistent timezone.
 - Records are ordered chronologically.
 - Records have the expected interval spacing.
-- The selected simulation horizon is covered.
+- The selected simulation horizon is covered: 24 hourly records covering one full local calendar day in `project.timezone`, starting at 00:00 local time and ending at 23:00 local time on the same local date.
+- Cross-date datasets for the V1 daily simulation are rejected; local date/time checks use `project.timezone`, not UTC.
 - No required field contains null or missing values.
 
 ### 6.2 Building load
@@ -318,7 +326,9 @@ Also check:
 
 - Numeric values are finite.
 - Required values are present when the battery is enabled.
+- When `battery.enabled: true`, `nominal_capacity_kwh` must be greater than zero; zero-capacity enabled battery configurations must be rejected even if all SOC values are zero. Use `battery.enabled: false` when no battery is used.
 - A disabled battery is handled consistently: zero battery flows, SOC/SOC% reported as `null`, and terminal SOC constraints not applied (INV-05). Required battery numeric values are only required when the battery is enabled.
+- When `battery.enabled: false`, `terminal_soc_policy` must be `cyclic`; `minimum` and `target` policies are contradictory and must be rejected. Terminal SOC minimum/target values must remain `null` or omitted when the battery is disabled.
 - Degradation cost is non-negative.
 - Battery capacity and power ratings use the correct units.
 
