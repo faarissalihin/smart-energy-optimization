@@ -182,9 +182,12 @@ optimization:
   solver: "highs"                            # only supported V1 solver
   objective: "minimize_operating_cost"
   secondary_objective: "minimize_pv_curtailment"
-  stage2_objective_tolerance_rm: null       # epsilon, unit RM
-  validation_residual_tolerance_kw: null    # tau, unit kW
-  solver_feasibility_tolerance: null        # null = do not set HiGHS tolerance options; use HiGHS defaults
+  stage2_objective_tolerance_rm: null                  # epsilon, unit RM
+  validation_residual_tolerance_kw: null               # interval power residual, unit kW
+  validation_residual_tolerance_kwh: null              # stored-energy state residual, unit kWh
+  validation_residual_tolerance_kwh_aggregate: null    # horizon-summed energy/objective residual, unit kWh
+  validation_residual_tolerance_rm: null               # cost/objective reconciliation residual, unit RM
+  solver_feasibility_tolerance: null                   # null = do not set HiGHS tolerance options; use HiGHS defaults
 
 output:
   save_interval_results: true
@@ -224,19 +227,23 @@ output:
 - `highs` is the only supported V1 solver; `glpk` and unknown solver names are rejected by configuration validation.
 - The primary objective minimizes operating cost.
 - The secondary objective minimizes PV curtailment while preserving the primary optimum within a numerical tolerance.
-- Tolerances are separate and must not be interchanged (INV-04):
-  - `stage2_objective_tolerance_rm`: \(\epsilon\), absolute tolerance for the primary objective `Z ≤ Z* + ε`, unit **RM**. If unset, Stage 2 must not be run.
-  - `validation_residual_tolerance_kw`: \(\tau\), absolute tolerance for post-solve energy/PV-allocation residuals, unit **kW**. If unset, residual validation must not be reported as passed (report incomplete/not validated).
-  - `solver_feasibility_tolerance`: solver-specific feasibility tolerance; its unit and semantics are defined by the solver and must be documented separately; it must not be interchanged with ε (RM) or τ (kW). If `null`/omitted, no explicit HiGHS tolerance option is set and HiGHS defaults apply. If numeric, the exact verified HiGHS option mapping and bounds are documented in `docs/solver-configuration.md`; one generic key is not assumed to control all solver tolerances.
-- No numeric tolerance value is fixed by this specification; each must be explicitly configured or approved later. No hidden default may substitute for an unset tolerance (except the explicitly documented owner-approved `null` semantics for `solver_feasibility_tolerance`, which leaves HiGHS defaults unmodified).
+- Tolerances are separate and must not be interchanged (INV-04; Phase 11 record):
+  - `stage2_objective_tolerance_rm`: \(\epsilon\), absolute tolerance for the primary objective `Z ≤ Z* + ε`, unit **RM**. If unset, Stage 2 must not be run. This is an optimization constraint parameter, not a verification residual tolerance.
+  - `validation_residual_tolerance_kw`: \(\tau_{kW}\), absolute tolerance for all power residuals/violations (MR-01 electrical balance, PV allocation/Solar Surplus, grid import limit, battery power limits, optional PV inverter limit), unit **kW**. If null/omitted, dependent required checks are `NOT_RUN` and residual validation must not report `PASSED`.
+  - `validation_residual_tolerance_kwh`: \(\tau_{kWh,state}\), explicit separate tolerance for stored-energy state checks (`SOC-03` SOC bounds and `BAT-05` terminal SOC), unit **kWh**. It is not automatically replaced by the derived interval tolerance; if null/omitted, those required checks are `NOT_RUN`.
+  - `validation_residual_tolerance_kwh_aggregate`: \(\tau_{kWh,aggregate}\), explicit tolerance for horizon-summed energy/objective checks (`EA-01`–`EA-04` and Stage 2 curtailment objective `OBJ-05`), unit **kWh**. Defined from the actual residual calculation and horizon; do not automatically multiply a single-interval tolerance by 24. If null/omitted, dependent required checks are `NOT_RUN`.
+  - Per-interval SOC transition (`SOC-02`) uses the approved derived tolerance \(\tau_{kWh,interval} = \tau_{kW} \times \Delta t\).
+  - `validation_residual_tolerance_rm`: explicit fail-closed cost/objective reconciliation tolerance for RM checks (`OBJ-01`–`OBJ-04`), unit **RM**. If null/omitted/unavailable, relevant required checks are `NOT_RUN`; it must not reuse Stage 2 ε or kW/kWh tolerances.
+  - `solver_feasibility_tolerance`: solver-specific feasibility tolerance; its unit and semantics are defined by the solver and must be documented separately; it must not be interchanged with ε (RM) or any verification tolerance (kW/kWh/RM). If `null`/omitted, no explicit HiGHS tolerance option is set and HiGHS defaults apply. If numeric, the exact verified HiGHS option mapping and bounds are documented in `docs/solver-configuration.md`; one generic key is not assumed to control all solver tolerances.
+- No numeric tolerance value is fixed by this specification; each must be explicitly calibrated and approved later (Phase 11 OD-3 pending). No hidden default may substitute for an unset tolerance (except the explicitly documented owner-approved `null` semantics for `solver_feasibility_tolerance`, which leaves HiGHS defaults unmodified). A missing/null required verification tolerance must never silently produce `PASSED`: the relevant check is `NOT_RUN` and overall verification is `NOT_RUN`.
 
 **Output**
 
 - `save_interval_results` controls storage of the 24-hour interval results; `save_daily_summary` controls storage of the daily summary; `export_csv` controls CSV format only.
 - CSV is written only when `save_interval_results` and `export_csv` are both true; JSON summary is written only when `save_daily_summary` is true. Disabled output types must produce no file; if both output types are disabled, no files are produced.
 - Output filenames use the approved D-03 pattern `optimization_results_YYYYMMDD_HHMMSS_<run_id>.csv` and `optimization_summary_YYYYMMDD_HHMMSS_<run_id>.json`; the filename timestamp uses `project.timezone`, and both files share the same `run_id`.
-- Dataset metadata must be supplied explicitly as `dataset_id` and `dataset_type`; use documented dataset classifications (`synthetic`, `historical`, `forecast`, `scenario`). Do not infer classification from CSV contents or filenames. The example term `real` is not an established classification in §7; an owner decision is required if it should be added or aliased.
-- Numeric values are calculated at full internal precision and rounded only at CSV/JSON serialization to a maximum of 6 decimal places using the documented deterministic policy. `validation_status` remains `not_validated` until Phase 11 residual validation is implemented. See `docs/phase-10-results-design.md` and `docs/phase-10-implementation-report.md` for the exact schema and error policy.
+- Dataset metadata must be supplied explicitly as `dataset_id` and `dataset_type`; use the documented dataset classifications (`synthetic`, `historical`, `forecast`, `scenario`; owner decision D-25). Do not infer classification from CSV contents or filenames. The generic label `real` is not an approved classification or alias and must be rejected.
+- Numeric values are calculated at full internal precision and rounded only at CSV/JSON serialization to a maximum of 6 decimal places using the documented deterministic policy. Phase 10 `validation_status` remains `not_validated`; Phase 11 verification results are produced as a separate verification report/status and do not alter Phase 10 CSV/JSON exports. See `docs/phase-10-results-design.md`, `docs/phase-10-implementation-report.md` and `docs/phase-11-verification-design.md` for exact schemas and policies.
 
 **Terminal SOC policy**
 
@@ -389,7 +396,7 @@ Do not use synthetic results as proof of actual energy savings.
 
 The optimization engine should generate an interval-level CSV file.
 
-Exact output schemas, numeric serialization/rounding, output-flag truth table, dataset metadata validation and error handling are defined in `docs/phase-10-results-design.md` and `docs/phase-10-implementation-report.md`; `validation_status` must remain `not_validated` until Phase 11 residual validation is completed.
+Exact output schemas, numeric serialization/rounding, output-flag truth table, dataset metadata validation and error handling are defined in `docs/phase-10-results-design.md` and `docs/phase-10-implementation-report.md`; `validation_status` remains `not_validated` in Phase 10 exports. Phase 11 verification produces a separate verification report/status and does not modify Phase 10 export schemas or `validation_status` without separate owner approval.
 
 Generated filenames use `_YYYYMMDD_HHMMSS_<run_id>` before the extension (INV-02/D-03) to avoid collisions between simulations on the same day or same second. `<run_id>` is a unique non-empty identifier for one simulation run; the CSV and JSON files from the same simulation must use the same `run_id`. Suggested filename:
 

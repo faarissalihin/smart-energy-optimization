@@ -39,9 +39,12 @@ optimization:
   solver: "highs"
   objective: "minimize_operating_cost"
   secondary_objective: "minimize_pv_curtailment"
-  stage2_objective_tolerance_rm: null       # epsilon, unit RM; must be set before Stage 2
-  validation_residual_tolerance_kw: null    # tau, unit kW; must be set before validation pass
-  solver_feasibility_tolerance: null        # solver-specific; semantics/unit documented separately
+  stage2_objective_tolerance_rm: null                  # epsilon, unit RM; must be set before Stage 2
+  validation_residual_tolerance_kw: null               # power residual tolerance, unit kW
+  validation_residual_tolerance_kwh: null              # stored-energy state residual tolerance, unit kWh
+  validation_residual_tolerance_kwh_aggregate: null    # horizon-summed energy/objective residual tolerance, unit kWh
+  validation_residual_tolerance_rm: null               # cost/objective reconciliation tolerance, unit RM
+  solver_feasibility_tolerance: null                   # solver-specific; semantics/unit documented separately
 
 output:
   save_interval_results: true

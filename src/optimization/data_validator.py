@@ -350,6 +350,9 @@ def _validate_config_errors(config: Any) -> list[str]:
         for key in (
             "stage2_objective_tolerance_rm",
             "validation_residual_tolerance_kw",
+            "validation_residual_tolerance_kwh",
+            "validation_residual_tolerance_kwh_aggregate",
+            "validation_residual_tolerance_rm",
             "solver_feasibility_tolerance",
         ):
             value = optimization.get(key)

@@ -8,8 +8,10 @@
 **Optimization Framework:** Pyomo  
 **Optimization Solver:** HiGHS  
 **Initial Optimization Model:** Mixed-Integer Linear Programming (MILP)  
-**Project Status:** Planning and Initial Development  
+**Project Status:** Simulation-Based Engineering Proof of Concept (V1; D-28, 2026-12-26); **Track 1 PoC ACCEPTED (D-44, 2026-12-26, simulation-based PoC scope only)**; production Phase 11 Pending Review / NOT_ACCEPTED; Track 2 DEFERRED; Phase 12 NOT_STARTED and UNAUTHORIZED
 **Repository Type:** Open-Source Project (Proposed)
+
+> **Positioning (D-28 to D-33 and D-44, 2026-12-26):** V1 is a **simulation-based engineering proof of concept** supporting evidence categories A (conceptual/mathematical model correctness), B (software implementation and solver verification) and C (simulation-based performance evaluation) within documented assumptions using synthetic or documented illustrative/open data. Real-building calibration (D) and physical/engineering validation (E) are **deferred** future work. Under D-44, **Track 1 PoC is ACCEPTED** for simulation-based PoC scope only (all T1-01–T1-17 SATISFIED; owner self-review, not independent review, limitation accepted under D-37). This acceptance does not accept production Phase 11, calibrate OD-3 numeric tolerances or approve any OD-3 value, accept Track 2, or authorize Phase 12 or any later phase. Production Phase 11 remains NOT_ACCEPTED; OD-3 NOT_CALIBRATED; all four OD-3 keys `null`/NOT_APPROVED; Track 2 deferred; Phase 12 NOT_STARTED/unauthorized. See `docs/decision-log.md`, `docs/phase-11-track-1-owner-acceptance-record.md` and `docs/project-scope-owner-decision-record.md`.
 
 ---
 
@@ -29,7 +31,7 @@ The initial system focuses on three main energy components:
 
 The optimization model will determine how available solar energy, battery charging and discharging, and electricity grid imports should be coordinated to satisfy the building's electrical demand at minimum operating cost.
 
-The project will initially use synthetic datasets. Actual building energy data may be introduced later when reliable and authorized data become available.
+The project initially uses clearly labeled synthetic datasets for software testing and simulation-based evaluation under the approved simulation-based engineering proof-of-concept positioning (D-28). Actual building operational/meter/engineering/tariff evidence is not used; future real-building calibration and physical/engineering validation remain deferred and require authorized evidence and owner approval (D-27, D-31).
 
 ## 1.2 Project Vision
 
@@ -637,6 +639,8 @@ A disabled battery is reported as disabled/not applicable with null SOC, not as 
 
 ## PHASE 11 — Energy Balance and Model Verification
 
+**Status:** Production Phase 11 Pending Review / **NOT_ACCEPTED**; **Track 1 PoC ACCEPTED under D-44 (2026-12-26) for simulation-based PoC scope only** (all T1-01–T1-17 SATISFIED; owner self-review, not independent review, limitation accepted under D-37). OD-3 calibration protocol OWNER_APPROVED under D-27 (methodology/evidence requirements only); OD-3 calibration NOT_CALIBRATED; numeric tolerance values NOT_APPROVED (four keys `null`). Under D-29, Phase 11 is split into two independent acceptance tracks: **Track 1 — PoC Software and Model Verification** (ACCEPTED under D-44 for simulation-based PoC scope only; see `docs/phase-11-track-1-owner-acceptance-record.md`) and **Track 2 — Real-Building Calibration and Physical/Engineering Validation** (DEFERRED until sufficient authorized real-building evidence). Track 1 acceptance does not imply Track 2 acceptance, OD-3 calibration/tolerance approval, physical validation, measured savings, production readiness or production `PASSED`; OD-3 production verification requirements are unchanged. Future real-building calibration/physical validation is deferred future work. Phase 12 NOT_STARTED and UNAUTHORIZED.
+
 ### Objective
 
 Verify that the optimization results obey the physical and mathematical constraints.
@@ -671,6 +675,8 @@ A solver returning an optimal status is not sufficient evidence that the system 
 ---
 
 ## PHASE 12 — Baseline and Scenario Comparison
+
+**Status:** **NOT_STARTED.** D-33 approves continued simulation-based PoC planning only; Phase 12 is **not authorized to start** and requires separate explicit project-owner approval. Planning authorization is not implementation authorization, and no subsequent phase may start automatically. Phase 12+ simulation results would be simulated/modeled results only, not measured building savings or validation.
 
 ### Objective
 
@@ -1323,8 +1329,8 @@ Recommended format:
 | 08 | Optimization Engine | Completed | 100% | `optimization_model.py`, model tests, `docs/optimization-engine.md` and `docs/phase-08-final-review.md` accepted by project owner 2026-12-25 (D-22); V1 MILP model construction implemented; 65 tests pass with Pyomo 6.11.0; R-08 resolved in Phase 09; LOW-01–LOW-03, R-07 and D-08 remain follow-ups; Phase 09 not started |
 | 09 | Solver Integration | Completed | 100% | `solver.py`, `tests/test_solver.py`, `docs/solver-configuration.md`, `requirements.txt`, final review and closure accepted by project owner 2026-12-26 (D-24); 80 tests pass with real HiGHS verification; D-23/R-08 resolved; MEDIUM-01 prerequisite for Phase 10 resolved there; LOW-01–LOW-03, R-07 and D-08 remain follow-ups; Phase 10 has since been accepted under D-26 |
 | 10 | Results Processing | Completed | 100% | `result_processor.py`, `result_exporter.py`, `tests/test_results.py`, `docs/phase-10-results-design.md`, `docs/phase-10-implementation-report.md`, `docs/phase-10-final-review.md`; MEDIUM-01 accepted-solution handoff implemented and verified; 97 tests pass; owner decision D-25 retained four dataset classifications and rejected `real`; final review `READY_TO_ACCEPT`; accepted by project owner 2026-12-26 (D-26); LOW-01–LOW-04 remain non-blocking follow-ups; Phase 11 not started |
-| 11 | Model Verification | Not Started | 0% | Pending — not started |
-| 12 | Scenario Comparison | Not Started | 0% | |
+| 11 | Model Verification | Pending Review | 90% | `model_verification.py`, `tests/test_optimization_constraints.py`, `docs/phase-11-verification-design.md`, `docs/phase-11-implementation-report.md`, `docs/model-verification-report.md`, `docs/phase-11-step-6c-independent-review.md`, `docs/phase-11-step-6d-remediation-report.md`, `docs/phase-11-step-6e-independent-review.md`, `docs/phase-11-step-6f-reconciliation-report.md`; OD-1/OD-2 approved/implemented; 141 tests pass (44 Phase 11); Step 6A F-01 corrected (OBJ-01/OBJ-02 independent processed reference); Step 6D/6F remediation applied for F-02/F-03/F-04/F-07 pending owner review (boundary/key-substitution/±Infinity tests, exact WF-05 monitored Python entry points, EA-05 type/field/non-finite validation, malformed-row FAILED semantics, design documentation reconciliation); F-01/F-05/F-06 intact; OD-3 calibration protocol OWNER_APPROVED under D-27 for methodology/evidence requirements only; OD-3 calibration NOT_CALIBRATED and numeric tolerances NOT_APPROVED (all null → checks NOT_RUN/no PASSED); D-29 two independent tracks approved; **Track 1 PoC Software and Model Verification ACCEPTED under D-44 (2026-12-26, simulation-based PoC scope only; all T1-01–T1-17 SATISFIED; owner self-review, not independent review, limitation accepted under D-37)**; production Phase 11 NOT_ACCEPTED; Track 2 Real-Building Calibration and Physical/Engineering Validation deferred; R-07/D-08 deferred; Phase 12 NOT_STARTED/unauthorized |
+| 12 | Scenario Comparison | Not Started | 0% | NOT_STARTED; continued PoC planning approved under D-33, but Phase 12 requires separate explicit owner approval and is not authorized to start |
 | 13 | Sensitivity Analysis | Not Started | 0% | |
 | 14 | Dashboard | Not Started | 0% | |
 | 15 | Technical Diagrams | Not Started | 0% | |
@@ -1482,7 +1488,7 @@ The project should be considered successful when it can demonstrate all of the f
 - User guide.
 - Future development roadmap.
 
-The project must not claim real-world energy savings, investment returns or engineering suitability unless supported by verified data and an appropriate analysis.
+The project must not claim real-world energy savings, investment returns or engineering suitability unless supported by verified data and an appropriate analysis. Under the approved V1 simulation-based proof-of-concept positioning (D-28), current work supports conceptual/mathematical model correctness (A), software/solver verification (B) and simulation-based evaluation (C) within documented assumptions; real-building calibration (D) and physical/engineering validation (E) remain deferred future work. Software tests, solver `OPTIMAL` status and simulated results must not be presented as production OD-3 calibration, measured building performance, or physical/engineering validation.
 
 ---
 

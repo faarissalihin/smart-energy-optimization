@@ -1,9 +1,11 @@
 # Project Status
 
 **Last updated:** 2026-12-26  
-**Current phase:** Phase 10 — Results Processing and Export (Completed; accepted by project owner 2026-12-26, D-26); Phase 11 not started  
+**Official V1 positioning:** **Simulation-Based Engineering Proof of Concept** (owner decision D-28, 2026-12-26; evidence categories A, B and C supported within documented/simulated scope; real-building calibration D and physical/engineering validation E deferred)
+**Current phase:** Phase 11 — Model Verification (Pending Review for production/real-building acceptance; Track 1 PoC Software and Model Verification **ACCEPTED** under D-44 on 2026-12-26 for simulation-based PoC scope only; production Phase 11 **NOT_ACCEPTED**; OD-3 calibration protocol OWNER_APPROVED under D-27 for methodology/evidence requirements only; OD-3 calibration **NOT_CALIBRATED**; numeric tolerance values **NOT_APPROVED**; Track 2 Real-Building Calibration and Physical/Engineering Validation **DEFERRED** under D-29); Phase 12 **NOT_STARTED and UNAUTHORIZED**
 **Assessment document:** `docs/project-inventory.md`  
 **Decision log:** `docs/decision-log.md`
+**Scope decision record:** `docs/project-scope-owner-decision-record.md`
 
 ---
 
@@ -21,7 +23,7 @@
 | 08 | Optimization Engine | Completed | 100% | `optimization_model.py`, `tests/test_optimization_model.py`, `docs/optimization-engine.md` and `docs/phase-08-final-review.md` accepted by project owner 2026-12-25 (D-22); 65 tests pass with Pyomo 6.11.0; R-08 resolved in Phase 09; LOW-01–LOW-03, R-07 and D-08 remain follow-ups; Phase 09 not started |
 | 09 | Solver Integration | Completed | 100% | `solver.py`, `tests/test_solver.py`, `docs/solver-configuration.md`, `requirements.txt`, final review and closure accepted by project owner 2026-12-26 (D-24); 80 tests pass with Pyomo 6.11.0 + highspy 1.16.1; MEDIUM-01 prerequisite for Phase 10 resolved there; LOW-01–LOW-03, R-07 and D-08 remain open follow-ups; Phase 10 has since been accepted under D-26 |
 | 10 | Results Processing | Completed | 100% | `result_processor.py`, `result_exporter.py`, `tests/test_results.py`, `docs/phase-10-results-design.md`, `docs/phase-10-implementation-report.md` and `docs/phase-10-final-review.md`; Phase 09 MEDIUM-01 accepted_solution handoff implemented and verified; 97 tests pass; output/rounding/flags/metadata implemented; final review `READY_TO_ACCEPT`; D-25 retained four dataset classifications and rejected `real`; accepted by project owner 2026-12-26 (D-26); LOW-01–LOW-04 non-blocking follow-ups; Phase 11 not started |
-| 11 | Model Verification | Not Started | 0% | Pending — not started |
+| 11 | Model Verification | Pending Review | 90% | `model_verification.py`, `tests/test_optimization_constraints.py`, `docs/phase-11-verification-design.md`, `docs/phase-11-implementation-report.md`, `docs/model-verification-report.md`, `docs/phase-11-od3-calibration-protocol.md`, `docs/phase-11-step-6c-independent-review.md`, `docs/phase-11-step-6d-remediation-report.md`, `docs/phase-11-step-6e-independent-review.md`, `docs/phase-11-step-6f-reconciliation-report.md`, `docs/phase-11-step-8-independent-review.md`, `docs/phase-11-step-9-remediation-report.md`, `docs/phase-11-step-10-final-independent-review.md`, `docs/phase-11-step-11-owner-approval-record.md`; OD-1/OD-2 approved and implemented; OD-3 calibration protocol OWNER_APPROVED under D-27 (2026-12-26) for methodology/evidence requirements only; 141 tests pass (44 Phase 11 tests, real HiGHS workflows); Step 6A F-01 corrected (OBJ-01/OBJ-02 independent processed reference; missing → NOT_RUN, malformed/invalid → FAILED, no artificial zeros); Step 6D/6F remediation applied for F-02/F-03/F-04/F-07 pending owner review (boundary/key-substitution tests, exact monitored WF-05 Python entry points, EA-05 type/field/non-finite validation, malformed-row FAILED semantics, design documentation reconciliation); F-01/F-05/F-06 intact; OD-3 calibration NOT_CALIBRATED and numeric tolerance values NOT_APPROVED (all null → checks NOT_RUN/no PASSED); Production Phase 11 not accepted; **Track 1 PoC ACCEPTED under D-44 (2026-12-26, simulation-based PoC scope only)**; scope decisions D-28 to D-33 recorded 2026-12-26 (V1 PoC positioning; Phase 11 Track 1/Track 2 acceptance separation; EV-01–EV-11 deferred as future real-building pathway; documentation alignment authorized and applied in Step 16); R-07/D-08 deferred; Phase 12 NOT_STARTED |
 | 12 | Scenario Comparison | Not Started | 0% | |
 | 13 | Sensitivity Analysis | Not Started | 0% | |
 | 14 | Dashboard | Not Started | 0% | |
@@ -141,7 +143,7 @@ Files modified in this follow-up: `PROJECT-ROADMAP.md`, `AGENTS.md`, `README.md`
 
 Tests executed: none (documentation-only changes; no automated tests exist). Test results: 0 passed, 0 failed, 0 skipped (not applicable).
 
-Remaining pending decisions are listed in `docs/decision-log.md` §4. **Project owner acceptance:** Phase 01, Phase 02, Phase 03, Phase 04, Phase 05, Phase 06 and Phase 07 are **Completed** (Phase 07 accepted 2026-12-25). Phase 03 acceptance is for Logical/Reference Architecture only; physical engineering architecture remains unverified. Phase 05 closure assessment accepted `READY_TO_CLOSE`; ACCEPTED_ASSUMPTION/DEFERRED items remain carried forward with gates. Phase 06 accepted and completed 2026-12-24 (F-01 and F-02 resolved). Phase 07 accepted and completed 2026-12-25 (R-04/R-05/R-06 resolved; R-07/R-08 deferred); Phase 08 accepted and completed 2026-12-25 (D-22; LOW-01–LOW-03, R-07, R-08 and D-08 remain follow-ups); Phase 09 accepted and completed 2026-12-26 (D-24; R-08 resolved; MEDIUM-01, LOW-01–LOW-03, R-07 and D-08 remain follow-ups); Phase 10 accepted and completed on 2026-12-26 (D-26; 97 tests passing; MEDIUM-01 handoff implemented and verified; D-25 retained four dataset classifications and rejected `real`; LOW-01–LOW-04 non-blocking follow-ups); Phase 11 is Not Started.
+Remaining pending decisions are listed in `docs/decision-log.md` §4. **Project owner acceptance:** Phase 01, Phase 02, Phase 03, Phase 04, Phase 05, Phase 06 and Phase 07 are **Completed** (Phase 07 accepted 2026-12-25). Phase 03 acceptance is for Logical/Reference Architecture only; physical engineering architecture remains unverified. Phase 05 closure assessment accepted `READY_TO_CLOSE`; ACCEPTED_ASSUMPTION/DEFERRED items remain carried forward with gates. Phase 06 accepted and completed 2026-12-24 (F-01 and F-02 resolved). Phase 07 accepted and completed 2026-12-25 (R-04/R-05/R-06 resolved; R-07/R-08 deferred); Phase 08 accepted and completed 2026-12-25 (D-22; LOW-01–LOW-03, R-07, R-08 and D-08 remain follow-ups); Phase 09 accepted and completed 2026-12-26 (D-24; R-08 resolved; MEDIUM-01, LOW-01–LOW-03, R-07 and D-08 remain follow-ups); Phase 10 accepted and completed on 2026-12-26 (D-26; 97 tests passing; MEDIUM-01 handoff implemented and verified; D-25 retained four dataset classifications and rejected `real`; LOW-01–LOW-04 non-blocking follow-ups); Phase 11 implementation completed and Pending Review (141 tests passing including 44 Phase 11 tests; Step 6A F-01 corrected; Step 6D/6F remediation of F-02/F-03/F-04/F-07 completed pending owner review; F-01/F-05/F-06 intact; OD-3 calibration protocol OWNER_APPROVED under D-27 for methodology/evidence requirements only; OD-3 calibration NOT_CALIBRATED and numeric tolerance values NOT_APPROVED; as of that historical record Phase 11 was not accepted — **current status: Track 1 PoC ACCEPTED under D-44, production Phase 11 NOT_ACCEPTED**; see §14.3); Phase 12 is Not Started.
 
 ---
 
@@ -974,11 +976,72 @@ Result: **97 tests executed — 97 passed, 0 failed, 0 skipped (OK)**; `pip chec
 
 ### 10. Recommended Next Phase
 
-**Phase 11 — Energy Balance and Model Verification** is Not Started. Proceed only after explicit project owner approval; `validation_status` must remain `"not_validated"` until that phase's approved verification is implemented.
+**Phase 11 — Energy Balance and Model Verification** implementation and Step 6F low-severity finding reconciliation are complete and Pending Review; the OD-3 calibration protocol is OWNER_APPROVED under D-27 (2026-12-26) for future calibration methodology and evidence requirements only, while OD-3 calibration remains NOT_CALIBRATED and numeric tolerance values remain NOT_APPROVED; await future owner-authorized OD-3 calibration/approval. **Production Phase 11 is not accepted/closed**; **Track 1 PoC is ACCEPTED under D-44 (2026-12-26, simulation-based PoC scope only — see §14.3)**; Phase 12 is Not Started. Phase 10 `validation_status` remains `"not_validated"` and Phase 11 verification result is separate.
 
 ---
 
-## 13. Development Checklist
+## 13. Phase 11 Implementation Status
+
+> **Status note:** This section records implementation history/evidence. **Current acceptance: Track 1 PoC ACCEPTED under D-44 (2026-12-26, simulation-based PoC scope only); production Phase 11 remains NOT_ACCEPTED; OD-3 remains NOT_CALIBRATED with all four keys `null`/NOT_APPROVED; Track 2 deferred; Phase 12 NOT_STARTED/unauthorized** — see §14.3 and `docs/phase-11-track-1-owner-acceptance-record.md`.
+
+- Implemented `src/optimization/model_verification.py` with all 41 approved check IDs, structured check/report results, independent plain-Python residuals, no rebuild/re-solve, Stage 2 cost-limit/curtailment separation, battery-disabled N/A and fail-closed tolerance handling.
+- Extended optional tolerance schema validation in `src/optimization/data_validator.py` for `validation_residual_tolerance_kwh`, `_kwh_aggregate`, `_rm`.
+- Added `tests/test_optimization_constraints.py` (44 tests). Full suite after Step 6F reconciliation: **141 tests passed, 0 failed, 0 skipped** via `.venv/bin/python -m unittest discover -s tests -v`; `pip check` clean.
+- Updated `docs/phase-11-verification-design.md` (Steps 1–3 design/OD record, implemented-schema status and EA-05 scope distinction), `docs/05-input-dataset-specification.md`, `docs/04-optimization-model.md`, `docs/phase-11-implementation-report.md`, `docs/model-verification-report.md`, `docs/phase-11-od3-calibration-protocol.md`, `docs/phase-11-step-6c-independent-review.md`, `docs/phase-11-step-6d-remediation-report.md`, `docs/phase-11-step-6e-independent-review.md`, `docs/phase-11-step-6f-reconciliation-report.md`, `docs/phase-11-step-8-independent-review.md`, `docs/phase-11-step-9-remediation-report.md`, `docs/phase-11-step-10-final-independent-review.md` and `docs/phase-11-step-11-owner-approval-record.md`.
+- Step 6D/6F remediation: F-02 boundary/key-substitution/±Infinity tests, F-03 exact WF-05 monitored Python entry points and profile-hook/nested-guard tests, F-04 EA-05 boolean/numeric-string/non-finite/negative rejection and field coverage, malformed-row FAILED semantics for OBJ-01/02, F-07 documentation reconciliation; F-01/F-05/F-06 intact.
+- **OD-3 calibration protocol OWNER_APPROVED under D-27 (2026-12-26) for future calibration methodology and evidence requirements only**; OD-3 calibration **NOT_CALIBRATED**; **OD-3 numeric tolerance values NOT_APPROVED**. With example config null tolerances, dependent checks remain `NOT_RUN` and overall verification is `NOT_RUN`; test-only tolerances used only in tests to exercise PASSED/FAILED/boundaries. Protocol approval does not approve numeric values, execute calibration, establish physical/engineering validity, accept Phase 11 or authorize Phase 12.
+- No numeric OD-3 values, Phase 12 work, Phase 10 export/status changes, commits or pushes. Production Phase 11 remains Pending Review and **NOT_ACCEPTED** (Track 1 PoC **ACCEPTED** under D-44 for simulation-based PoC scope only); future OD-3 calibration requires separate owner authorization/evidence and production Phase 11 acceptance requires the OD-3 gate to be satisfied.
+
+---
+
+## 14. Scope Positioning and Phase 11 Acceptance Tracks (D-28 to D-33)
+
+**Recorded:** 2026-12-26 (`docs/decision-log.md` D-28 to D-33; `docs/project-scope-owner-decision-record.md`). Documentation alignment performed in Step 16.
+
+### 14.1 Official PoC positioning
+
+- **D-28 (SCOPE-01, Approved):** V1 is officially positioned as a **Simulation-Based Engineering Proof of Concept**.
+- Evidence/claim boundaries A–E:
+  - **A. Conceptual and mathematical model correctness** — supported at model/specification level within documented assumptions.
+  - **B. Software implementation and solver verification** — supported at software level using synthetic/test evidence.
+  - **C. Simulation-based performance evaluation** — supported as simulated/modeled evaluation using synthetic or documented illustrative/open data.
+  - **D. Real-building calibration** — deferred; not established.
+  - **E. Physical and engineering validation** — deferred; not established.
+- Evidence for A, B or C must not be treated as proof of D or E. No real-building validation, measured savings/payback or physical/engineering validation claims.
+
+### 14.2 Existing technical deliverables
+
+Retained without technical change: documented V1 mathematical model/specifications, 10 synthetic datasets/generator, illustrative example configuration (all four OD-3 keys `null`), loader/validator, Pyomo model, HiGHS solver integration, result processing/export (`validation_status="not_validated"`), Phase 11 verification implementation/tests/reports, OD-3 protocol (D-27), and Step 12–14 data readiness/acquisition/worksheet records. Historical phase completion records and D-01–D-27 remain unchanged.
+
+### 14.3 Phase 11 acceptance tracks and current status
+
+- **Track 1 — PoC Software and Model Verification (D-29, Approved with modifications):** covers conceptual/mathematical correctness within documented assumptions, software implementation/solver verification, and simulation-based evaluation; assessable without real-building operational data; must have its own acceptance status and evidence.
+  - **Current status:** **ACCEPTED** under **D-44 (2026-12-26)** for simulation-based PoC scope only — Track 1 assessment complete (`docs/phase-11-track-1-assessment-report.md`, `docs/phase-11-track-1-evidence-register.md`), all criteria T1-01–T1-17 **SATISFIED**; owner self-review completed (not independent review; limitation explicitly accepted under D-37); acceptance record `docs/phase-11-track-1-owner-acceptance-record.md`. Acceptance does not imply OD-3 calibration/tolerance approval, real-building calibration, physical/engineering validation, measured savings, production readiness, Track 2 or Phase 12 authorization.
+- **Track 2 — Real-Building Calibration and Physical/Engineering Validation (D-29, Approved with modifications):** covers OD-3 production numerical calibration, real operational/meter evidence, and physical topology/equipment/engineering validation.
+  - **Current status:** **deferred** until sufficient authorized real-building evidence exists; **not accepted**.
+- Critical restrictions preserved: OD-3 production verification requirements are not weakened/replaced/modified; Track 1 acceptance does not imply Track 2 acceptance; Track 1 must not produce a production-verification `PASSED` status merely because software tests pass.
+- **Phase 11 remains NOT_ACCEPTED**; Phase 11 is still Pending Review, not completed.
+
+### 14.4 OD-3 status (D-27/D-30)
+
+- D-27 OD-3 calibration protocol: **OWNER_APPROVED** (methodology/evidence requirements only; unchanged).
+- OD-3 calibration: **NOT_CALIBRATED**.
+- Numeric tolerances: **NOT_APPROVED**; all four keys remain `null`:
+  - `optimization.validation_residual_tolerance_kw`
+  - `optimization.validation_residual_tolerance_kwh`
+  - `optimization.validation_residual_tolerance_kwh_aggregate`
+  - `optimization.validation_residual_tolerance_rm`
+- Non-production test/diagnostic tolerance fixtures remain clearly labeled and isolated; no production `PASSED` claim.
+
+### 14.5 Deferred future work and dependencies (D-31/D-33)
+
+- **EV-01–EV-11 real-building evidence acquisition/Stage A–F and OD-3 calibration:** deferred from current PoC prerequisites and retained unchanged as the future real-building validation pathway (D-31); Step 14 Stage A worksheet remains prepared/uncompleted with all statuses `REQUIRES_CONFIRMATION`; no evidence marked `AVAILABLE`; conditional battery/PV applicability preserved; no external contact or data acquisition authorized.
+- **Phase 12 — Scenario Comparison:** **NOT_STARTED**. D-33 approves continued PoC planning only; Phase 12 is **not authorized to start** and requires separate explicit owner approval; no subsequent phase may start automatically. Planning authorization is not implementation authorization.
+- **Documentation alignment under D-32 (SCOPE-05):** authorized in principle and applied in Step 16 to `README.md`, `docs/project-status.md` and `PROJECT-ROADMAP.md` only; no source/tests/config/datasets/outputs/acceptance criteria changed.
+
+---
+
+## 15. Development Checklist
 
 ### Phase 01 — Completed Deliverables (accepted 2026-12-24)
 
@@ -1097,12 +1160,16 @@ Result: **97 tests executed — 97 passed, 0 failed, 0 skipped (OK)**; `pip chec
 - [x] Automated tests: 97 passed, 0 failed, 0 skipped; `pip check` clean (recorded from implementation/final review; not rerun in closure step)
 - [x] Owner decision D-25 recorded: retain four dataset classifications; reject `real`
 - [x] Project owner review and acceptance of Phase 10 deliverables (2026-12-26, D-26)
-- [ ] Project owner approval to start Phase 11 (Phase 11 remains Not Started)
+- [x] Project owner approval to start Phase 11
+- [x] Phase 11 implementation (`model_verification.py`, tests, reports) completed; Step 6F low-severity reconciliation completed pending owner review; Pending Review; OD-3 calibration protocol OWNER_APPROVED under D-27 for methodology/evidence requirements only; OD-3 calibration NOT_CALIBRATED; numeric tolerance values not approved; historical status at that time: Phase 11 not accepted (**current: Track 1 PoC ACCEPTED under D-44; production Phase 11 NOT_ACCEPTED — see §14.3**)
+- [ ] Phase 11 owner acceptance after Step 6F review and OD-3 calibration/approval
+- [x] Track 1 PoC Software and Model Verification **ACCEPTED** under D-44 (2026-12-26) for simulation-based PoC scope only; all T1-01–T1-17 SATISFIED; owner self-review limitation accepted under D-37; acceptance record `docs/phase-11-track-1-owner-acceptance-record.md`
+- [ ] Track 2 Real-Building Calibration and Physical/Engineering Validation (D-29/D-43; deferred)
 
 ### Future Phase Deliverables (pending / not started)
 
-- [ ] Phase 11 — Model verification and constraints tests
-- [ ] Phase 12 — Baseline and scenario comparison
+- [ ] Phase 11 — Model verification and constraints tests (implementation and Step 6F reconciliation completed; Pending Review for production/real-building acceptance; Track 1 PoC **ACCEPTED** under D-44 for simulation-based PoC scope only; production Phase 11 remains **NOT_ACCEPTED**; OD-3 protocol approved, calibration/values pending and NOT_CALIBRATED/NOT_APPROVED; Track 2 deferred; Phase 12 NOT_STARTED/unauthorized)
+- [ ] Phase 12 — Baseline and scenario comparison (NOT_STARTED and unauthorized; requires separate explicit owner approval per D-33/D-43)
 - [ ] Phase 13 — Sensitivity analysis
 - [ ] Phase 14 — Dashboard
 - [ ] Phase 15 — Technical diagrams and visuals

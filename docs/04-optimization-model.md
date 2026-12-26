@@ -3,7 +3,7 @@
 
 **Document:** `docs/04-optimization-model.md`  
 **Version:** 1.0  
-**Status:** Draft — Updated with approved Phase 05 decisions (MR-01, MR-02); subject to engineering review  
+**Status:** V1 mathematical specification approved for implementation, incorporating approved Phase 05 decisions (MR-01, MR-02) and subsequent approved decisions; physical engineering assumptions (including D-08 topology and R-07 inverter-limit/tolerance) remain unverified and deferred
 **System version:** V1  
 **Optimization method:** Mixed-Integer Linear Programming (MILP)  
 **Implementation:** Python + Pyomo  

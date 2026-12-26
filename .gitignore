@@ -9,3 +9,22 @@ __pycache__/
 .venv/
 venv/
 .pytest_cache/
+
+# Local environment and secret files
+.env
+.env.*
+!.env.example
+
+# Local configuration (tracked example template remains)
+config/system_config.yaml
+
+# Generated optimization outputs
+data/output/
+
+# Additional local-only artifacts
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+.DS_Store
