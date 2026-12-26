@@ -1,7 +1,7 @@
 # Project Status
 
-**Last updated:** 2026-12-25  
-**Current phase:** Phase 08 — Optimization Engine Development (Completed and accepted 2026-12-25); Phase 09 Pending/Not Started  
+**Last updated:** 2026-12-26  
+**Current phase:** Phase 09 — Solver Integration (Completed and accepted 2026-12-26); Phase 10 Pending/Not Started  
 **Assessment document:** `docs/project-inventory.md`  
 **Decision log:** `docs/decision-log.md`
 
@@ -18,9 +18,9 @@
 | 05 | Mathematical Model Review | Completed | 100% | MR-01/MR-02 approved 2026-12-24; closure assessment accepted 2026-12-24; ACCEPTED_ASSUMPTION/DEFERRED items carried forward with gates; Phase 06 not started |
 | 06 | Dataset Preparation | Completed | 100% | Ten synthetic CSVs, example config, deterministic generator, assumptions and review accepted by project owner 2026-12-24; F-01/F-02 resolved; Phase 07 not started |
 | 07 | Data Loader and Validator | Completed | 100% | `data_loader.py`, `data_validator.py`, tests, review and closure assessment accepted by project owner 2026-12-25; R-04/R-05/R-06 resolved; 54 tests passed; R-07/R-08 deferred; Phase 08 not started |
-| 08 | Optimization Engine | Completed | 100% | `optimization_model.py`, `tests/test_optimization_model.py`, `docs/optimization-engine.md` and `docs/phase-08-final-review.md` accepted by project owner 2026-12-25 (D-22); 65 tests pass with Pyomo 6.11.0; LOW-01–LOW-03, R-07, R-08 and D-08 remain follow-ups; Phase 09 not started |
-| 09 | Solver Integration | Not Started | 0% | Pending — not started; R-08 `solver_feasibility_tolerance` semantics to resolve during implementation |
-| 10 | Results Processing | Not Started | 0% | Timestamped output filenames `_YYYYMMDD_HHMMSS_<run_id>` approved; CSV/JSON share run_id |
+| 08 | Optimization Engine | Completed | 100% | `optimization_model.py`, `tests/test_optimization_model.py`, `docs/optimization-engine.md` and `docs/phase-08-final-review.md` accepted by project owner 2026-12-25 (D-22); 65 tests pass with Pyomo 6.11.0; R-08 resolved in Phase 09; LOW-01–LOW-03, R-07 and D-08 remain follow-ups; Phase 09 not started |
+| 09 | Solver Integration | Completed | 100% | `solver.py`, `tests/test_solver.py`, `docs/solver-configuration.md`, `requirements.txt`, final review and closure accepted by project owner 2026-12-26 (D-24); 80 tests pass with Pyomo 6.11.0 + highspy 1.16.1; MEDIUM-01 prerequisite for Phase 10; LOW-01–LOW-03, R-07 and D-08 remain open follow-ups; Phase 10 not started |
+| 10 | Results Processing | Not Started | 0% | Pending — not started; MEDIUM-01 Stage 1/Stage 2 model-solution handoff is a prerequisite; timestamped output filenames `_YYYYMMDD_HHMMSS_<run_id>` approved; CSV/JSON share run_id |
 | 11 | Model Verification | Not Started | 0% | |
 | 12 | Scenario Comparison | Not Started | 0% | |
 | 13 | Sensitivity Analysis | Not Started | 0% | |
@@ -141,7 +141,7 @@ Files modified in this follow-up: `PROJECT-ROADMAP.md`, `AGENTS.md`, `README.md`
 
 Tests executed: none (documentation-only changes; no automated tests exist). Test results: 0 passed, 0 failed, 0 skipped (not applicable).
 
-Remaining pending decisions are listed in `docs/decision-log.md` §4. **Project owner acceptance:** Phase 01, Phase 02, Phase 03, Phase 04, Phase 05, Phase 06 and Phase 07 are **Completed** (Phase 07 accepted 2026-12-25). Phase 03 acceptance is for Logical/Reference Architecture only; physical engineering architecture remains unverified. Phase 05 closure assessment accepted `READY_TO_CLOSE`; ACCEPTED_ASSUMPTION/DEFERRED items remain carried forward with gates. Phase 06 accepted and completed 2026-12-24 (F-01 and F-02 resolved). Phase 07 accepted and completed 2026-12-25 (R-04/R-05/R-06 resolved; R-07/R-08 deferred); Phase 08 accepted and completed 2026-12-25 (D-22; LOW-01–LOW-03, R-07, R-08 and D-08 remain follow-ups); Phase 09 remains pending and has not started.
+Remaining pending decisions are listed in `docs/decision-log.md` §4. **Project owner acceptance:** Phase 01, Phase 02, Phase 03, Phase 04, Phase 05, Phase 06 and Phase 07 are **Completed** (Phase 07 accepted 2026-12-25). Phase 03 acceptance is for Logical/Reference Architecture only; physical engineering architecture remains unverified. Phase 05 closure assessment accepted `READY_TO_CLOSE`; ACCEPTED_ASSUMPTION/DEFERRED items remain carried forward with gates. Phase 06 accepted and completed 2026-12-24 (F-01 and F-02 resolved). Phase 07 accepted and completed 2026-12-25 (R-04/R-05/R-06 resolved; R-07/R-08 deferred); Phase 08 accepted and completed 2026-12-25 (D-22; LOW-01–LOW-03, R-07, R-08 and D-08 remain follow-ups); Phase 09 accepted and completed 2026-12-26 (D-24; R-08 resolved; MEDIUM-01, LOW-01–LOW-03, R-07 and D-08 remain follow-ups); Phase 10 is Pending and has not started.
 
 ---
 
@@ -551,13 +551,13 @@ No source-code test suite exists yet. Data validation checks were executed using
 
 ### 10. Recommended Next Phase
 
-**Phase 07 — Data Loader and Data Validator** was started after Phase 06 acceptance and was accepted/completed by the project owner on 2026-12-25 (see §9). Phase 08 was subsequently completed and accepted on 2026-12-25 (see §10); Phase 09 remains pending and has not started.
+**Phase 07 — Data Loader and Data Validator** was started after Phase 06 acceptance and was accepted/completed by the project owner on 2026-12-25 (see §9). Phase 08 was subsequently completed and accepted on 2026-12-25 (see §10). Phase 09 was accepted and completed on 2026-12-26 (see §11, D-24); Phase 10 is Pending and has not started.
 
 ---
 
 ## 9. Phase 07 Completion Report
 
-> **Historical record:** This report records Phase 07 closure on 2026-12-25. Phase 08 has since been completed and accepted (see §10); Phase 09 remains pending/not started.
+> **Historical record:** This report records Phase 07 closure on 2026-12-25. Phase 08 was subsequently completed and accepted (see §10); Phase 09 was accepted and completed on 2026-12-26 (see §11); Phase 10 is Pending/not started.
 
 **Phase Number:** 07  
 **Phase Name:** Data Loader and Data Validator  
@@ -628,31 +628,31 @@ No optimization/solver tests were run (no solver implementation in Phase 07).
 - Tolerance keys may be `null`/unset; numeric values are validated as finite non-negative values; no hidden defaults are inserted.
 - `battery.enabled: false` permits minimal battery configuration; numeric battery fields are required only when enabled. Terminal SOC schema is still validated; terminal constraints application remains model behavior (D-06/D-MR-03).
 - `solar.input_power_boundary` must be `"ac"` for the V1 AC modeling boundary; `max_ac_output_kw: null` means inactive limit, non-null values must be finite/non-negative and CSV PV values must not exceed them.
-- Recognized solvers are `highs` and `glpk`; unknown names are rejected; `grid.export_enabled` must be false and import enabled for normal V1 operation.
+- Recognized solver is `highs` only (Phase 09 removed GLPK from V1); unknown names are rejected; `grid.export_enabled` must be false and import enabled for normal V1 operation.
 
 ### 7. Assumptions
 
 - Synthetic CSV/config files remain the only test inputs; no actual building data or equipment specifications are used.
 - No physical topology, inverter availability or solver availability is verified by this phase.
-- Tests use standard-library `unittest` because pytest is not installed; dependency documentation/pinning remains for Phase 09/19 (D-16).
+- Tests use standard-library `unittest` because pytest is not installed; dependency documentation/pinning was completed in Phase 09 (`requirements.txt`); full deployment/user-guide documentation remains Phase 19 (D-16).
 
 ### 8. Outstanding Issues
 
 - Phase 07 is accepted and completed on 2026-12-25; R-04, R-05 and R-06 are resolved (D-20); closure assessment accepted (D-21).
 - **R-07 deferred:** optional `max_ac_output_kw` tolerance is not configured; strict non-exceedance comparison remains; no hidden tolerance added.
-- **R-08 deferred to Phase 09:** `solver_feasibility_tolerance: null` semantics remain unset with no hidden default.
+- **R-08 was deferred to Phase 09 and is resolved there (D-23):** `solver_feasibility_tolerance: null` means no explicit HiGHS tolerance option is set and HiGHS defaults apply; numeric mapping documented in `docs/solver-configuration.md`.
 - Phase 05 carried ACCEPTED_ASSUMPTION/DEFERRED items remain recorded with their phases/gates.
-- No optimization engine, solver integration or actual building data validation has been performed; Phase 08/09 remain unstarted.
+- At Phase 07 closure no optimization engine, solver integration or actual building data validation had been performed; Phase 08 was later completed and Phase 09 was accepted/completed on 2026-12-26 (see §10–§11).
 
 ### 9. Human Approval Required
 
 - Phase 07 deliverables were accepted by the project owner on 2026-12-25.
 - Approve starting Phase 08 — Optimization Engine Development.
-- R-07 and R-08 remain deferred and require decisions in their assigned later phases.
+- At Phase 07 closure R-07 and R-08 remained deferred; R-08 was later resolved under D-23 in Phase 09; R-07 remains deferred.
 
 ### 10. Recommended Next Phase
 
-**Phase 08 — Optimization Engine Development** was pending project owner approval to start at Phase 07 closure; it was subsequently completed and accepted on 2026-12-25 (see §10). Phase 09 remains pending and has not started.
+**Phase 08 — Optimization Engine Development** was pending project owner approval to start at Phase 07 closure; it was subsequently completed and accepted on 2026-12-25 (see §10). Phase 09 was accepted and completed on 2026-12-26 (see §11); Phase 10 is Pending/not started.
 
 ---
 
@@ -734,7 +734,7 @@ Additional validation:
 - Disabled battery keeps zero-fixed flow variables for compatibility with common balance constraints but omits SOC, mode, battery limits and terminal SOC constraint per `docs/04` §8.12.
 - Optional PV inverter limit is created only when `solar.max_ac_output_kw` is non-null, matching `docs/04` §8.9 and D-08; no hidden tolerance is applied (R-07 remains deferred).
 - Stage 2 uses `Z <= Z* + epsilon` with no default ε; no validation residual tolerance τ is used in model construction.
-- No solver is called; solver selection, HiGHS integration, status handling and runtime recording remain Phase 09.
+- No solver is called in Phase 08; HiGHS integration, status handling and runtime recording are implemented separately in Phase 09 (`src/optimization/solver.py`).
 
 ### 7. Assumptions
 
@@ -746,12 +746,12 @@ Additional validation:
 ### 8. Outstanding Issues and Follow-ups
 
 - Phase 08 is accepted and completed on 2026-12-25 under D-22; final technical review `docs/phase-08-final-review.md` is `READY_TO_ACCEPT`.
-- No solver integration or solver execution (Phase 09); no model results, optimality/infeasibility verification, result export (Phase 10) or post-solve residual validation (Phase 11).
+- No solver integration in Phase 08; Phase 09 implements HiGHS execution separately. No result export (Phase 10) or post-solve residual validation (Phase 11).
 - **LOW-01 (test coverage):** add explicit assertion for the PV inverter constraint equation/bound in Phase 11/16 verification tests; implementation is already correct.
 - **LOW-02 (test coverage):** add regression cases for `initial_soc_kwh > maximum_soc_kwh` and negative SOC bounds; validator checks exist and were verified read-only.
 - **LOW-03 (test coverage):** add explicit assertions for the disabled-battery zero degradation parameter and absence of enabled-only parameters; model behavior is already correct.
 - **R-07 deferred:** optional `solar.max_ac_output_kw` numeric tolerance/inverter limit verification is not resolved; strict comparison remains, example config keeps `null`.
-- **R-08 deferred to Phase 09:** `solver_feasibility_tolerance: null` semantics remain unset with no hidden default.
+- **R-08 was deferred to Phase 09 and is resolved there (D-23):** `solver_feasibility_tolerance: null` means no explicit HiGHS tolerance option is set and HiGHS defaults apply; numeric mapping documented in `docs/solver-configuration.md`.
 - **D-08 pending engineering validation:** common AC bus remains a temporary assumption; physical AC/DC topology, inverter arrangement/boundary and equipment ratings are unverified.
 - Phase 05 carried ACCEPTED_ASSUMPTION/DEFERRED items remain recorded with their phase/gates.
 - Default interpreter lacks Pyomo; model tests are skipped there and require Pyomo installation to execute.
@@ -759,17 +759,123 @@ Additional validation:
 ### 9. Human Approval Required
 
 - Phase 08 deliverables and final review were accepted by the project owner on 2026-12-25 (D-22).
-- Approve starting Phase 09 — Solver Integration; R-08 must be resolved during Phase 09 solver configuration.
+- Phase 09 is completed and accepted on 2026-12-26 under D-24; R-08 is resolved under D-23; MEDIUM-01 is a Phase 10 prerequisite.
 - R-07 and D-08 remain deferred/pending and require decisions or engineering validation before their respective uses.
 - LOW-01–LOW-03 remain non-blocking test-coverage follow-ups for Phase 11/16.
 
 ### 10. Recommended Next Phase
 
-**Phase 09 — Solver Integration**, pending project owner approval to start; not started. It should configure/check HiGHS, execute Stage 1 and Stage 2 models, capture solver status/termination/runtime, handle infeasibility/unbounded/solver errors clearly, and resolve R-08 without hidden defaults.
+**Phase 09 — Solver Integration** has since been accepted and completed on 2026-12-26 (see §11, D-24); Phase 10 is Pending and has not started.
 
 ---
 
-## 11. Development Checklist
+## 11. Phase 09 Completion Report
+
+**Phase Number:** 09  
+**Phase Name:** Solver Integration  
+**Status:** Completed — accepted by project owner on 2026-12-26 (D-24)
+
+### 1. Work Completed
+
+- Verified Python 3.12.3 and Pyomo 6.11.0 in the project `.venv`.
+- Selected and installed `highspy==1.16.1` only in `.venv`; pinned dependencies in `requirements.txt` (`Pyomo==6.11.0`, `highspy==1.16.1`, `numpy==1.26.4`, `PyYAML==6.0.1`).
+- Verified real HiGHS availability/version `(1, 16, 1)` and ran actual HiGHS solves through Pyomo's `pyomo.contrib.solver.solvers.highs.Highs` interface.
+- Implemented `src/optimization/solver.py`:
+  - HiGHS-only availability and execution; no solver calls in `optimization_model.py`;
+  - status mapping (`OPTIMAL`, `FEASIBLE_NOT_OPTIMAL`, `INFEASIBLE`, `UNBOUNDED`, `INFEASIBLE_OR_UNBOUNDED`, `NO_SOLUTION`, `SOLVER_UNAVAILABLE`, `SOLVER_ERROR`);
+  - strict `OPTIMAL` acceptance; termination condition, runtime and diagnostic capture;
+  - Stage 1/Stage 2 orchestration with ε gate, Stage 1 optimal cost passed to Stage 2, and Stage 1 fallback for failed/non-optimal Stage 2;
+  - full metadata semantics (`outcome`, `complete`, `two_stage_complete`, `selected_stage`, `fallback_used`, `valid_dispatch_available`, `Stage2FailureKind`);
+  - solver unavailable/configuration/execution errors handled explicitly; no fallback solver.
+- Implemented verified solver-feasibility tolerance mapping:
+  - `solver_feasibility_tolerance: null` leaves HiGHS options unset; metadata records `solver_tolerance_config="highs_defaults"`, `applied_solver_options=()`;
+  - numeric value maps explicitly to `primal_feasibility_tolerance` and `mip_feasibility_tolerance` (verified highspy 1.16.1 range `[1e-10, inf)`); other HiGHS tolerances/gaps remain defaults;
+  - documented in `docs/solver-configuration.md`.
+- Restricted `data_validator.py` `SUPPORTED_SOLVERS` to `{"highs"}` and added GLPK rejection test.
+- Added `tests/test_solver.py` (14 solver tests, including real HiGHS integration cases) and `tests/test_data_validator.py` GLPK regression.
+- Created `docs/solver-configuration.md` and aligned related documentation.
+- Did not modify dataset, model equations, operational config example or Phase 10 code; no commit/push.
+
+### 2. Files Created
+
+| File | Purpose |
+|---|---|
+| `src/optimization/solver.py` | HiGHS solver availability, execution, status mapping and Stage 1/Stage 2 workflow |
+| `tests/test_solver.py` | Solver unit + real HiGHS integration tests (14 tests) |
+| `docs/solver-configuration.md` | Solver configuration, pinned versions, tolerance mapping and API reference |
+| `requirements.txt` | Pinned runtime dependencies (`Pyomo`, `highspy`, `numpy`, `PyYAML`) |
+
+### 3. Files Modified
+
+- `src/optimization/data_validator.py` — HiGHS-only `SUPPORTED_SOLVERS`.
+- `tests/test_data_validator.py` — GLPK rejection test.
+- `docs/phase-09-solver-design.md` — implementation status/record and verified tolerance mapping.
+- `docs/optimization-engine.md` — Phase 09 solver boundary/dependency/status references.
+- `docs/04-optimization-model.md` — HiGHS-only solver and clarified solver tolerance semantics.
+- `docs/05-input-dataset-specification.md` — HiGHS-only solver and solver tolerance semantics.
+- `docs/project-status.md`, `docs/project-inventory.md`, `docs/decision-log.md` — Phase 09 status, implementation evidence and decisions.
+
+### 4. Tests Executed
+
+```bash
+.venv/bin/python -m unittest discover -s tests -v
+.venv/bin/python -m pip check
+```
+
+Result: **80 tests executed — 80 passed, 0 failed, 0 skipped (OK)**.
+
+Real HiGHS integration cases include: HiGHS availability/version, actual optimal Stage 1, actual two-stage optimal with ε, Stage 1-only with ε unset, actual infeasible Stage 1 -> `NO_VALID_DISPATCH`, and actual null/numeric solver-tolerance paths. Mock/unit tests cover unavailable solver, non-optimal Stage 1, Stage 2 construction/execution/non-optimal failures, fallback metadata and status mapping.
+
+Dependency versions observed: Pyomo 6.11.0, highspy 1.16.1, numpy 1.26.4, PyYAML 6.0.1; `pip check` reported no broken requirements.
+
+### 5. Test Results
+
+- Tests executed: 80
+- Passed: 80
+- Failed: 0
+- Skipped: 0
+- Real solver integration: verified with HiGHS/highspy 1.16.1 (not mock-only)
+
+### 6. Technical Decisions
+
+- V1 supports HiGHS only; GLPK rejected.
+- Only `OPTIMAL` is accepted as a valid optimal result.
+- Stage 2 runs only when `stage2_objective_tolerance_rm` is configured.
+- Stage 2 failure uses Stage 1 `OPTIMAL` fallback with explicit `STAGE1_FALLBACK` metadata and preserved diagnostic category.
+- `solver_feasibility_tolerance: null` means leave HiGHS options unset/use HiGHS defaults; numeric mapping is exact and documented.
+- No hidden tolerance defaults, no constraint relaxation and no solver fallback.
+
+### 7. Assumptions
+
+- Synthetic/illustrative inputs only; no actual building data or verified equipment topology.
+- D-08 common AC bus/topology assumption and R-07 inverter limit/tolerance remain open; solver output is not real-world savings evidence.
+- Solver result extraction/export and residual validation are not part of Phase 09.
+
+### 8. Outstanding Issues and Follow-ups
+
+- Phase 09 is **Completed and accepted** on 2026-12-26 under D-24; final review `docs/phase-09-final-review.md` is `READY_TO_ACCEPT`.
+- **MEDIUM-01 (Phase 10 prerequisite):** define and implement the handoff of the accepted Stage 1/Stage 2 model/solution values from `solve_optimization` (or a documented extraction interface); `valid_dispatch_available` metadata alone is not sufficient to extract dispatch variables. Must be resolved before Phase 10 result extraction.
+- **LOW-01:** improve solver diagnostic messages for non-OPTIMAL outcomes (`INFEASIBLE`, `UNBOUNDED`, `FEASIBLE_NOT_OPTIMAL`, `NO_SOLUTION`); status/termination/runtime are already recorded.
+- **LOW-02:** add targeted tests for real optimal disabled-battery LP solve, additional non-optimal Stage 2 end-to-end statuses, solution-loader failure, and direct numeric solver-options mapping assertion.
+- **LOW-03:** update stale historical wording in `docs/phase-09-solver-design.md` so design-time statements do not appear to describe current implementation state.
+- **R-07:** optional `solar.max_ac_output_kw` tolerance/inverter limit verification remains deferred for engineering validation.
+- **D-08:** common AC bus / physical topology / inverter arrangement remains pending engineering validation.
+- Phase 10 (result extraction/export) and Phase 11 (post-solve validation with τ) have not started.
+- No real building data/performance claims; all results are synthetic/illustrative.
+
+### 9. Human Approval Required
+
+- Phase 09 deliverables and final review were accepted by the project owner on 2026-12-26 (D-24).
+- Approve starting Phase 10 — Results Processing and Export after MEDIUM-01 handoff is addressed; Phase 10 remains Pending/Not Started.
+- R-07 and D-08 remain deferred/pending engineering validation; no deferred item is marked complete without evidence.
+
+### 10. Recommended Next Phase
+
+**Phase 10 — Results Processing and Export**, Pending; not started. Before/within Phase 10 result extraction, resolve MEDIUM-01 (Stage 1/Stage 2 model-solution handoff), preserve Stage 1 fallback and disabled-battery `null` SOC semantics, and export CSV/JSON with shared `run_id`. No Phase 10 work has started.
+
+---
+
+## 12. Development Checklist
 
 ### Phase 01 — Completed Deliverables (accepted 2026-12-24)
 
@@ -863,12 +969,22 @@ Additional validation:
 - [x] `docs/phase-08-final-review.md` created (`READY_TO_ACCEPT`)
 - [x] Automated tests: 65 passed with Pyomo 6.11.0; 54 passed/11 skipped in default interpreter without Pyomo
 - [x] Project owner review and acceptance of Phase 08 deliverables (2026-12-25, D-22)
-- [ ] Project owner approval to start Phase 09 (Phase 09 remains Pending/Not Started)
+- [x] Project owner approval to start Phase 09
 
-### Future Phase Deliverables (not started)
+### Phase 09 — Deliverables (accepted 2026-12-26)
 
-- [ ] Phase 09 — HiGHS solver integration and documentation
-- [ ] Phase 10 — Result processing, export and outputs
+- [x] `src/optimization/solver.py` created
+- [x] `tests/test_solver.py` created
+- [x] `docs/solver-configuration.md` created
+- [x] `docs/phase-09-final-review.md` created (`READY_TO_ACCEPT`)
+- [x] `requirements.txt` created with pinned dependencies
+- [x] Real HiGHS/highspy integration verified; tests: 80 passed, 0 failed, 0 skipped
+- [x] Project owner review and acceptance of Phase 09 deliverables (2026-12-26, D-24)
+- [ ] Project owner approval to start Phase 10 (Phase 10 remains Pending/Not Started; MEDIUM-01 prerequisite)
+
+### Future Phase Deliverables (pending / not started)
+
+- [ ] Phase 10 — Result processing, export and outputs (MEDIUM-01 prerequisite)
 - [ ] Phase 11 — Model verification and constraints tests
 - [ ] Phase 12 — Baseline and scenario comparison
 - [ ] Phase 13 — Sensitivity analysis

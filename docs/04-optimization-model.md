@@ -7,7 +7,7 @@
 **System version:** V1  
 **Optimization method:** Mixed-Integer Linear Programming (MILP)  
 **Implementation:** Python + Pyomo  
-**Candidate solvers:** HiGHS / GLPK  
+**Supported solver:** HiGHS (V1; GLPK not supported)  
 **Decision log:** `docs/decision-log.md` — MR-01 electrical balance correction and MR-02 Solar Surplus Charging approved by project owner on 2026-12-24; common AC bus remains a temporary assumption requiring engineering verification
 
 ---
@@ -248,7 +248,7 @@ subject to all original constraints and the additional condition:
 Z \leq Z^*+\epsilon
 \]
 
-Here, \(\epsilon\) is the documented two-stage objective tolerance in **RM** (`stage2_objective_tolerance_rm` in the proposed configuration schema) used to account for solver precision. It must be configured explicitly; no numeric value is fixed by this specification. If `stage2_objective_tolerance_rm` is not set, Stage 2 must not be run and unresolved configuration must be reported; no hidden default may substitute for ε. It is separate from the validation residual tolerance \(\tau\) in **kW** (§12) and from any solver-specific feasibility tolerance (INV-04).
+Here, \(\epsilon\) is the documented two-stage objective tolerance in **RM** (`stage2_objective_tolerance_rm` in the proposed configuration schema) used to account for solver precision. It must be configured explicitly; no numeric value is fixed by this specification. If `stage2_objective_tolerance_rm` is not set, Stage 2 must not be run and unresolved configuration must be reported; no hidden default may substitute for ε. It is separate from the validation residual tolerance \(\tau\) in **kW** (§12) and from any solver-specific feasibility tolerance (INV-04). For the owner-approved Phase 09 solver-tolerance semantics, `solver_feasibility_tolerance: null` means no explicit solver tolerance option is set and HiGHS defaults apply; exact numeric mapping, when configured, is documented in `docs/solver-configuration.md` and is never interchanged with ε or τ.
 
 This second stage minimizes PV curtailment among solutions that are effectively optimal in primary operating cost.
 
@@ -612,7 +612,7 @@ Daily summary outputs should include:
 
 Before the optimization engine is considered complete, the following tests must be performed.
 
-In this section, \(\tau\) denotes the documented absolute validation tolerance in **kW** for power/energy-balance and PV-allocation residuals (`validation_residual_tolerance_kw` in the proposed configuration schema). If `validation_residual_tolerance_kw` is not set, residual validation must not be reported as passed; it must be reported as incomplete/not validated and no hidden default may be substituted. \(\tau\) is separate from the two-stage objective tolerance \(\epsilon\) in **RM** (§7.2) and from solver-specific feasibility tolerances, whose unit and semantics are defined by the solver and must not be interchanged with \(\epsilon\) or \(\tau\). No numeric value is fixed by this specification (INV-04).
+In this section, \(\tau\) denotes the documented absolute validation tolerance in **kW** for power/energy-balance and PV-allocation residuals (`validation_residual_tolerance_kw` in the proposed configuration schema). If `validation_residual_tolerance_kw` is not set, residual validation must not be reported as passed; it must be reported as incomplete/not validated and no hidden default may be substituted. \(\tau\) is separate from the two-stage objective tolerance \(\epsilon\) in **RM** (§7.2) and from solver-specific feasibility tolerances, whose unit and semantics are defined by the solver and must not be interchanged with \(\epsilon\) or \(\tau\). No numeric value is fixed by this specification (INV-04). Solver `solver_feasibility_tolerance: null` leaves HiGHS tolerance options unset (HiGHS defaults apply); numeric solver tolerance mapping is documented separately in `docs/solver-configuration.md`.
 
 ### 12.1 Energy balance validation
 

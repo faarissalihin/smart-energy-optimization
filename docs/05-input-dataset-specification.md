@@ -179,12 +179,12 @@ grid:
   export_enabled: false
 
 optimization:
-  solver: "highs"
+  solver: "highs"                            # only supported V1 solver
   objective: "minimize_operating_cost"
   secondary_objective: "minimize_pv_curtailment"
   stage2_objective_tolerance_rm: null       # epsilon, unit RM
   validation_residual_tolerance_kw: null    # tau, unit kW
-  solver_feasibility_tolerance: null        # solver-specific; semantics/unit documented separately
+  solver_feasibility_tolerance: null        # null = do not set HiGHS tolerance options; use HiGHS defaults
 
 output:
   save_interval_results: true
@@ -221,14 +221,14 @@ output:
 
 **Optimization**
 
-- `highs` is the preferred initial solver.
+- `highs` is the only supported V1 solver; `glpk` and unknown solver names are rejected by configuration validation.
 - The primary objective minimizes operating cost.
 - The secondary objective minimizes PV curtailment while preserving the primary optimum within a numerical tolerance.
 - Tolerances are separate and must not be interchanged (INV-04):
   - `stage2_objective_tolerance_rm`: \(\epsilon\), absolute tolerance for the primary objective `Z ≤ Z* + ε`, unit **RM**. If unset, Stage 2 must not be run.
   - `validation_residual_tolerance_kw`: \(\tau\), absolute tolerance for post-solve energy/PV-allocation residuals, unit **kW**. If unset, residual validation must not be reported as passed (report incomplete/not validated).
-  - `solver_feasibility_tolerance`: solver-specific feasibility tolerance; its unit and semantics are defined by the solver and must be documented separately; it must not be interchanged with ε (RM) or τ (kW).
-- No numeric tolerance value is fixed by this specification; each must be explicitly configured or approved later. No hidden default may substitute for an unset tolerance.
+  - `solver_feasibility_tolerance`: solver-specific feasibility tolerance; its unit and semantics are defined by the solver and must be documented separately; it must not be interchanged with ε (RM) or τ (kW). If `null`/omitted, no explicit HiGHS tolerance option is set and HiGHS defaults apply. If numeric, the exact verified HiGHS option mapping and bounds are documented in `docs/solver-configuration.md`; one generic key is not assumed to control all solver tolerances.
+- No numeric tolerance value is fixed by this specification; each must be explicitly configured or approved later. No hidden default may substitute for an unset tolerance (except the explicitly documented owner-approved `null` semantics for `solver_feasibility_tolerance`, which leaves HiGHS defaults unmodified).
 
 **Terminal SOC policy**
 
@@ -569,7 +569,7 @@ The input-data implementation is acceptable when:
 15. Negative tariffs are rejected in V1.
 16. A disabled battery produces zero battery flows and `null` SOC/SOC% with no terminal SOC battery constraint, and is not reported as 0% SOC.
 17. CSV and JSON files from one simulation share the same `run_id`, which is recorded in summary metadata; `run_id` is unique per simulation run.
-18. Stage 2 does not run when ε is unset; residual validation is not reported as passed when τ is unset; no hidden tolerance default is substituted.
+18. Stage 2 does not run when ε is unset; residual validation is not reported as passed when τ is unset; `solver_feasibility_tolerance: null` leaves HiGHS tolerance options unset (HiGHS defaults apply per the documented owner-approved semantics), and numeric mapping is exact/documented; no undocumented tolerance default is substituted.
 
 The AI agent must implement automated tests for both valid and invalid datasets before this phase is considered complete.
 

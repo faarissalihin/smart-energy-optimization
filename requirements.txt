@@ -1,0 +1,6 @@
+# Tested with Python 3.12.3 in the project virtual environment.
+# HiGHS is accessed through Pyomo's highspy-backed interface.
+Pyomo==6.11.0
+highspy==1.16.1
+numpy==1.26.4
+PyYAML==6.0.1

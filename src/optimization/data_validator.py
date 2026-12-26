@@ -19,7 +19,7 @@ REQUIRED_CSV_COLUMNS: tuple[str, ...] = (
     "pv_available_kw",
     "grid_tariff_rm_per_kwh",
 )
-SUPPORTED_SOLVERS: frozenset[str] = frozenset({"highs", "glpk"})
+SUPPORTED_SOLVERS: frozenset[str] = frozenset({"highs"})
 TERMINAL_SOC_POLICIES: frozenset[str] = frozenset({"cyclic", "minimum", "target"})
 REQUIRED_CONFIG_SECTIONS: tuple[str, ...] = (
     "project",

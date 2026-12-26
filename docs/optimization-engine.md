@@ -39,15 +39,16 @@ configuration was changed in this phase.
 |---|---|
 | Python | 3.12 (tested with Python 3.12.3) |
 | Optimization modeling library | Pyomo (tested with Pyomo 6.11.0) |
+| Solver backend | HiGHS via `highspy==1.16.1` (pinned in `requirements.txt`; Phase 09) |
 | Input loader/validator | `src/optimization/data_loader.py`, `src/optimization/data_validator.py` |
-| Solver | **Not used in Phase 08.** Solver integration is Phase 09. |
+| Solver integration | `src/optimization/solver.py` (Phase 09; see `docs/solver-configuration.md`) |
 
 `optimization_model.py` imports Pyomo and raises a clear `ImportError` message
-if Pyomo is unavailable. The model module does not import or invoke a solver.
-Pyomo is an external dependency and must be installed in the project virtual
-environment before using the model module or running model-construction tests.
-Dependency pinning and solver installation requirements remain tracked under
-D-16 and Phase 09/19.
+if Pyomo is unavailable. The model module does not import or invoke a solver;
+solver execution is isolated in `src/optimization/solver.py` (Phase 09).
+Pyomo and the pinned HiGHS backend `highspy==1.16.1` are external dependencies
+installed in the project virtual environment; see `requirements.txt` and
+`docs/solver-configuration.md`.
 
 ### Public API
 
@@ -203,7 +204,9 @@ capture are Phase 09 responsibilities.
 
 `validation_residual_tolerance_kw` (τ) is **not** used by model construction.
 Post-solve residual validation and its unset/τ behavior belong to Phase 11.
-`solver_feasibility_tolerance` remains deferred to Phase 09 (R-08; D-05).
+`solver_feasibility_tolerance` semantics are resolved in Phase 09 (R-08; D-23):
+`null` leaves HiGHS tolerance options unset and uses HiGHS defaults; numeric
+mapping is documented in `docs/solver-configuration.md`.
 
 ---
 
@@ -235,10 +238,12 @@ When `battery.enabled: false` (validated configuration permits only
 - The returned `ConcreteModel` can be inspected and tested independently using
   Pyomo expression, bound and constraint-component checks; no solver is
   required for construction tests.
-- Phase 09 will configure HiGHS (or another configured recognized solver),
-  execute Stage 1/Stage 2, check solver status/termination, distinguish
-  infeasible/unbounded/failed cases, and record runtime. Phase 09 must not
-  hide infeasibility by relaxing constraints or tolerances.
+- Phase 09 implements HiGHS execution in `src/optimization/solver.py`:
+  Stage 1/Stage 2 orchestration, solver availability, status/termination/runtime
+  capture, strict `OPTIMAL` acceptance and explicit Stage 1 fallback when a
+  configured Stage 2 fails to reach `OPTIMAL` (see
+  `docs/solver-configuration.md`). Infeasibility is not hidden by relaxing
+  constraints or tolerances.
 
 ---
 
@@ -270,17 +275,19 @@ python3 -m unittest discover -s tests -v
 
 The test suite requires Pyomo for the model-construction tests. If Pyomo is not
 installed in the default interpreter, those tests are skipped with an explicit
-reason; they are not reported as passed. The Phase 08 verification run used
-Pyomo 6.11.0 in a temporary isolated environment and executed all tests
-successfully (see `docs/project-status.md` §Phase 08 report for the recorded
-results).
+reason; they are not reported as passed. Phase 08 verified the model tests with
+Pyomo 6.11.0; Phase 09 verified the full suite with real HiGHS/highspy 1.16.1
+(80 tests passed; see `docs/project-status.md` §11 and
+`docs/solver-configuration.md`).
 
 ---
 
 ## 10. Limitations and Deferred Items
 
-- No solver is integrated or executed in Phase 08; no optimality, infeasibility
-  or unboundedness claim is made.
+- Phase 08 performed no solver execution; Phase 09 integrates HiGHS in
+  `src/optimization/solver.py`. Solver result extraction/export remains Phase 10;
+  no optimality/infeasibility claim may be converted into a valid dispatch
+  without the solver status checks in Phase 09.
 - No result extraction, daily summary, CSV/JSON export, or performance
   indicator calculation is implemented (Phase 10).
 - No post-solve residual verification or τ validation is implemented
@@ -292,6 +299,8 @@ results).
 - `solar.max_ac_output_kw` tolerance (R-07) remains deferred; when a limit is
   configured, the current comparison remains strict/exact and no hidden
   tolerance is introduced.
-- `solver_feasibility_tolerance: null` semantics (R-08) remain deferred to
-  Phase 09; no default or semantic change is introduced.
+- `solver_feasibility_tolerance: null` semantics (R-08) are resolved in Phase 09:
+  null means no explicit HiGHS tolerance option is set and HiGHS defaults apply;
+  numeric mapping to verified HiGHS options is documented in
+  `docs/solver-configuration.md`.
 - `pytest` is not installed; tests use standard-library `unittest`.

@@ -431,6 +431,15 @@ class ConfigValidatorTests(unittest.TestCase):
                 with self.assertRaises(ValidationError):
                     validate_config(config)
 
+    def test_glpk_solver_rejected(self) -> None:
+        config = example_config()
+        config["optimization"]["solver"] = "glpk"
+        with self.assertRaises(ValidationError) as context:
+            validate_config(config)
+        self.assertTrue(
+            any("recognized solver (highs)" in error for error in context.exception.errors)
+        )
+
     def test_invalid_optimization_config_rejected(self) -> None:
         config = example_config()
         config["optimization"]["solver"] = "unknown_solver"
