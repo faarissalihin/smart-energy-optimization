@@ -230,6 +230,14 @@ output:
   - `solver_feasibility_tolerance`: solver-specific feasibility tolerance; its unit and semantics are defined by the solver and must be documented separately; it must not be interchanged with ε (RM) or τ (kW). If `null`/omitted, no explicit HiGHS tolerance option is set and HiGHS defaults apply. If numeric, the exact verified HiGHS option mapping and bounds are documented in `docs/solver-configuration.md`; one generic key is not assumed to control all solver tolerances.
 - No numeric tolerance value is fixed by this specification; each must be explicitly configured or approved later. No hidden default may substitute for an unset tolerance (except the explicitly documented owner-approved `null` semantics for `solver_feasibility_tolerance`, which leaves HiGHS defaults unmodified).
 
+**Output**
+
+- `save_interval_results` controls storage of the 24-hour interval results; `save_daily_summary` controls storage of the daily summary; `export_csv` controls CSV format only.
+- CSV is written only when `save_interval_results` and `export_csv` are both true; JSON summary is written only when `save_daily_summary` is true. Disabled output types must produce no file; if both output types are disabled, no files are produced.
+- Output filenames use the approved D-03 pattern `optimization_results_YYYYMMDD_HHMMSS_<run_id>.csv` and `optimization_summary_YYYYMMDD_HHMMSS_<run_id>.json`; the filename timestamp uses `project.timezone`, and both files share the same `run_id`.
+- Dataset metadata must be supplied explicitly as `dataset_id` and `dataset_type`; use documented dataset classifications (`synthetic`, `historical`, `forecast`, `scenario`). Do not infer classification from CSV contents or filenames. The example term `real` is not an established classification in §7; an owner decision is required if it should be added or aliased.
+- Numeric values are calculated at full internal precision and rounded only at CSV/JSON serialization to a maximum of 6 decimal places using the documented deterministic policy. `validation_status` remains `not_validated` until Phase 11 residual validation is implemented. See `docs/phase-10-results-design.md` and `docs/phase-10-implementation-report.md` for the exact schema and error policy.
+
 **Terminal SOC policy**
 
 Supported policy names:
@@ -380,6 +388,8 @@ Do not use synthetic results as proof of actual energy savings.
 ## 8. Output Dataset Specification
 
 The optimization engine should generate an interval-level CSV file.
+
+Exact output schemas, numeric serialization/rounding, output-flag truth table, dataset metadata validation and error handling are defined in `docs/phase-10-results-design.md` and `docs/phase-10-implementation-report.md`; `validation_status` must remain `not_validated` until Phase 11 residual validation is completed.
 
 Generated filenames use `_YYYYMMDD_HHMMSS_<run_id>` before the extension (INV-02/D-03) to avoid collisions between simulations on the same day or same second. `<run_id>` is a unique non-empty identifier for one simulation run; the CSV and JSON files from the same simulation must use the same `run_id`. Suggested filename:
 

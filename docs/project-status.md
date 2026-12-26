@@ -1,7 +1,7 @@
 # Project Status
 
 **Last updated:** 2026-12-26  
-**Current phase:** Phase 09 — Solver Integration (Completed and accepted 2026-12-26); Phase 10 Pending/Not Started  
+**Current phase:** Phase 10 — Results Processing and Export (Completed; accepted by project owner 2026-12-26, D-26); Phase 11 not started  
 **Assessment document:** `docs/project-inventory.md`  
 **Decision log:** `docs/decision-log.md`
 
@@ -19,9 +19,9 @@
 | 06 | Dataset Preparation | Completed | 100% | Ten synthetic CSVs, example config, deterministic generator, assumptions and review accepted by project owner 2026-12-24; F-01/F-02 resolved; Phase 07 not started |
 | 07 | Data Loader and Validator | Completed | 100% | `data_loader.py`, `data_validator.py`, tests, review and closure assessment accepted by project owner 2026-12-25; R-04/R-05/R-06 resolved; 54 tests passed; R-07/R-08 deferred; Phase 08 not started |
 | 08 | Optimization Engine | Completed | 100% | `optimization_model.py`, `tests/test_optimization_model.py`, `docs/optimization-engine.md` and `docs/phase-08-final-review.md` accepted by project owner 2026-12-25 (D-22); 65 tests pass with Pyomo 6.11.0; R-08 resolved in Phase 09; LOW-01–LOW-03, R-07 and D-08 remain follow-ups; Phase 09 not started |
-| 09 | Solver Integration | Completed | 100% | `solver.py`, `tests/test_solver.py`, `docs/solver-configuration.md`, `requirements.txt`, final review and closure accepted by project owner 2026-12-26 (D-24); 80 tests pass with Pyomo 6.11.0 + highspy 1.16.1; MEDIUM-01 prerequisite for Phase 10; LOW-01–LOW-03, R-07 and D-08 remain open follow-ups; Phase 10 not started |
-| 10 | Results Processing | Not Started | 0% | Pending — not started; MEDIUM-01 Stage 1/Stage 2 model-solution handoff is a prerequisite; timestamped output filenames `_YYYYMMDD_HHMMSS_<run_id>` approved; CSV/JSON share run_id |
-| 11 | Model Verification | Not Started | 0% | |
+| 09 | Solver Integration | Completed | 100% | `solver.py`, `tests/test_solver.py`, `docs/solver-configuration.md`, `requirements.txt`, final review and closure accepted by project owner 2026-12-26 (D-24); 80 tests pass with Pyomo 6.11.0 + highspy 1.16.1; MEDIUM-01 prerequisite for Phase 10 resolved there; LOW-01–LOW-03, R-07 and D-08 remain open follow-ups; Phase 10 has since been accepted under D-26 |
+| 10 | Results Processing | Completed | 100% | `result_processor.py`, `result_exporter.py`, `tests/test_results.py`, `docs/phase-10-results-design.md`, `docs/phase-10-implementation-report.md` and `docs/phase-10-final-review.md`; Phase 09 MEDIUM-01 accepted_solution handoff implemented and verified; 97 tests pass; output/rounding/flags/metadata implemented; final review `READY_TO_ACCEPT`; D-25 retained four dataset classifications and rejected `real`; accepted by project owner 2026-12-26 (D-26); LOW-01–LOW-04 non-blocking follow-ups; Phase 11 not started |
+| 11 | Model Verification | Not Started | 0% | Pending — not started |
 | 12 | Scenario Comparison | Not Started | 0% | |
 | 13 | Sensitivity Analysis | Not Started | 0% | |
 | 14 | Dashboard | Not Started | 0% | |
@@ -141,7 +141,7 @@ Files modified in this follow-up: `PROJECT-ROADMAP.md`, `AGENTS.md`, `README.md`
 
 Tests executed: none (documentation-only changes; no automated tests exist). Test results: 0 passed, 0 failed, 0 skipped (not applicable).
 
-Remaining pending decisions are listed in `docs/decision-log.md` §4. **Project owner acceptance:** Phase 01, Phase 02, Phase 03, Phase 04, Phase 05, Phase 06 and Phase 07 are **Completed** (Phase 07 accepted 2026-12-25). Phase 03 acceptance is for Logical/Reference Architecture only; physical engineering architecture remains unverified. Phase 05 closure assessment accepted `READY_TO_CLOSE`; ACCEPTED_ASSUMPTION/DEFERRED items remain carried forward with gates. Phase 06 accepted and completed 2026-12-24 (F-01 and F-02 resolved). Phase 07 accepted and completed 2026-12-25 (R-04/R-05/R-06 resolved; R-07/R-08 deferred); Phase 08 accepted and completed 2026-12-25 (D-22; LOW-01–LOW-03, R-07, R-08 and D-08 remain follow-ups); Phase 09 accepted and completed 2026-12-26 (D-24; R-08 resolved; MEDIUM-01, LOW-01–LOW-03, R-07 and D-08 remain follow-ups); Phase 10 is Pending and has not started.
+Remaining pending decisions are listed in `docs/decision-log.md` §4. **Project owner acceptance:** Phase 01, Phase 02, Phase 03, Phase 04, Phase 05, Phase 06 and Phase 07 are **Completed** (Phase 07 accepted 2026-12-25). Phase 03 acceptance is for Logical/Reference Architecture only; physical engineering architecture remains unverified. Phase 05 closure assessment accepted `READY_TO_CLOSE`; ACCEPTED_ASSUMPTION/DEFERRED items remain carried forward with gates. Phase 06 accepted and completed 2026-12-24 (F-01 and F-02 resolved). Phase 07 accepted and completed 2026-12-25 (R-04/R-05/R-06 resolved; R-07/R-08 deferred); Phase 08 accepted and completed 2026-12-25 (D-22; LOW-01–LOW-03, R-07, R-08 and D-08 remain follow-ups); Phase 09 accepted and completed 2026-12-26 (D-24; R-08 resolved; MEDIUM-01, LOW-01–LOW-03, R-07 and D-08 remain follow-ups); Phase 10 accepted and completed on 2026-12-26 (D-26; 97 tests passing; MEDIUM-01 handoff implemented and verified; D-25 retained four dataset classifications and rejected `real`; LOW-01–LOW-04 non-blocking follow-ups); Phase 11 is Not Started.
 
 ---
 
@@ -551,13 +551,13 @@ No source-code test suite exists yet. Data validation checks were executed using
 
 ### 10. Recommended Next Phase
 
-**Phase 07 — Data Loader and Data Validator** was started after Phase 06 acceptance and was accepted/completed by the project owner on 2026-12-25 (see §9). Phase 08 was subsequently completed and accepted on 2026-12-25 (see §10). Phase 09 was accepted and completed on 2026-12-26 (see §11, D-24); Phase 10 is Pending and has not started.
+**Phase 07 — Data Loader and Data Validator** was started after Phase 06 acceptance and was accepted/completed by the project owner on 2026-12-25 (see §9). Phase 08 was subsequently completed and accepted on 2026-12-25 (see §10). Phase 09 was accepted and completed on 2026-12-26 (see §11, D-24); Phase 10 was accepted and completed on 2026-12-26 (see §12, D-26); Phase 11 is Not Started.
 
 ---
 
 ## 9. Phase 07 Completion Report
 
-> **Historical record:** This report records Phase 07 closure on 2026-12-25. Phase 08 was subsequently completed and accepted (see §10); Phase 09 was accepted and completed on 2026-12-26 (see §11); Phase 10 is Pending/not started.
+> **Historical record:** This report records Phase 07 closure on 2026-12-25. Phase 08 was subsequently completed and accepted (see §10); Phase 09 was accepted and completed on 2026-12-26 (see §11); Phase 10 was accepted and completed on 2026-12-26 (see §12, D-26); Phase 11 is Not Started.
 
 **Phase Number:** 07  
 **Phase Name:** Data Loader and Data Validator  
@@ -652,7 +652,7 @@ No optimization/solver tests were run (no solver implementation in Phase 07).
 
 ### 10. Recommended Next Phase
 
-**Phase 08 — Optimization Engine Development** was pending project owner approval to start at Phase 07 closure; it was subsequently completed and accepted on 2026-12-25 (see §10). Phase 09 was accepted and completed on 2026-12-26 (see §11); Phase 10 is Pending/not started.
+**Phase 08 — Optimization Engine Development** was pending project owner approval to start at Phase 07 closure; it was subsequently completed and accepted on 2026-12-25 (see §10). Phase 09 was accepted and completed on 2026-12-26 (see §11); Phase 10 was accepted and completed on 2026-12-26 (see §12, D-26); Phase 11 is Not Started.
 
 ---
 
@@ -765,7 +765,7 @@ Additional validation:
 
 ### 10. Recommended Next Phase
 
-**Phase 09 — Solver Integration** has since been accepted and completed on 2026-12-26 (see §11, D-24); Phase 10 is Pending and has not started.
+**Phase 09 — Solver Integration** has since been accepted and completed on 2026-12-26 (see §11, D-24); Phase 10 was accepted and completed on 2026-12-26 (see §12, D-26); Phase 11 is Not Started.
 
 ---
 
@@ -854,28 +854,131 @@ Dependency versions observed: Pyomo 6.11.0, highspy 1.16.1, numpy 1.26.4, PyYAML
 ### 8. Outstanding Issues and Follow-ups
 
 - Phase 09 is **Completed and accepted** on 2026-12-26 under D-24; final review `docs/phase-09-final-review.md` is `READY_TO_ACCEPT`.
-- **MEDIUM-01 (Phase 10 prerequisite):** define and implement the handoff of the accepted Stage 1/Stage 2 model/solution values from `solve_optimization` (or a documented extraction interface); `valid_dispatch_available` metadata alone is not sufficient to extract dispatch variables. Must be resolved before Phase 10 result extraction.
+- **MEDIUM-01 (Phase 10 prerequisite):** resolved in Phase 10 under D-26 — `OptimizationSolveResult.accepted_solution` hands off the actual solved Stage 1/Stage 2 model selected by outcome; implemented and verified by the Phase 10 final review with no rebuild/re-solve.
 - **LOW-01:** improve solver diagnostic messages for non-OPTIMAL outcomes (`INFEASIBLE`, `UNBOUNDED`, `FEASIBLE_NOT_OPTIMAL`, `NO_SOLUTION`); status/termination/runtime are already recorded.
 - **LOW-02:** add targeted tests for real optimal disabled-battery LP solve, additional non-optimal Stage 2 end-to-end statuses, solution-loader failure, and direct numeric solver-options mapping assertion.
 - **LOW-03:** update stale historical wording in `docs/phase-09-solver-design.md` so design-time statements do not appear to describe current implementation state.
 - **R-07:** optional `solar.max_ac_output_kw` tolerance/inverter limit verification remains deferred for engineering validation.
 - **D-08:** common AC bus / physical topology / inverter arrangement remains pending engineering validation.
-- Phase 10 (result extraction/export) and Phase 11 (post-solve validation with τ) have not started.
+- Phase 10 was accepted and completed on 2026-12-26 under D-26; Phase 11 (post-solve validation with τ) has not started.
 - No real building data/performance claims; all results are synthetic/illustrative.
 
 ### 9. Human Approval Required
 
 - Phase 09 deliverables and final review were accepted by the project owner on 2026-12-26 (D-24).
-- Approve starting Phase 10 — Results Processing and Export after MEDIUM-01 handoff is addressed; Phase 10 remains Pending/Not Started.
+- Phase 10 deliverables and final technical review were accepted by the project owner on 2026-12-26 (D-26); final review is `READY_TO_ACCEPT` and owner decision D-25 confirmed the dataset classification rules.
+- Start Phase 11 only after explicit project owner approval; Phase 11 has not started.
 - R-07 and D-08 remain deferred/pending engineering validation; no deferred item is marked complete without evidence.
 
 ### 10. Recommended Next Phase
 
-**Phase 10 — Results Processing and Export**, Pending; not started. Before/within Phase 10 result extraction, resolve MEDIUM-01 (Stage 1/Stage 2 model-solution handoff), preserve Stage 1 fallback and disabled-battery `null` SOC semantics, and export CSV/JSON with shared `run_id`. No Phase 10 work has started.
+**Phase 10 — Results Processing and Export** was accepted and completed on 2026-12-26 (D-26; see §12); Phase 11 is not started. Start Phase 11 only with explicit project owner approval.
 
 ---
 
-## 12. Development Checklist
+## 12. Phase 10 Completion Report
+
+**Phase Number:** 10  
+**Phase Name:** Results Processing and Export  
+**Status:** Completed — accepted by project owner on 2026-12-26 (D-26; final review `READY_TO_ACCEPT`)
+
+### 1. Work Completed
+
+- Implemented `src/optimization/result_processor.py`:
+  - validates the accepted-solution handoff and original validated intervals/config;
+  - extracts 24 ordered intervals from the actual accepted solved model without rebuilding or re-solving;
+  - calculates full-precision grid cost, battery degradation cost, total operating cost, daily energy totals, SOC%, indicators and disabled-battery `null` SOC/SOC%;
+  - validates explicit `dataset_id`/`dataset_type` and constructs the daily summary with `validation_status="not_validated"`.
+- Implemented `src/optimization/result_exporter.py`:
+  - D-03 filenames `optimization_results_YYYYMMDD_HHMMSS_<run_id>.csv` and `optimization_summary_YYYYMMDD_HHMMSS_<run_id>.json` using `project.timezone` and shared `run_id`;
+  - complete output-flag truth table, no-overwrite and temporary/partial-file cleanup;
+  - exact 13-column CSV and defined JSON summary; deterministic six-decimal `ROUND_HALF_UP` serialization with `null` preservation;
+  - no Pyomo model/object serialized into JSON.
+- Implemented Phase 09 MEDIUM-01 in `src/optimization/solver.py`:
+  - added `AcceptedSolution` and `OptimizationSolveResult.accepted_solution`;
+  - maps `OPTIMAL_TWO_STAGE` to solved Stage 2, `STAGE1_ONLY_STAGE2_NOT_CONFIGURED`/`STAGE1_FALLBACK` to solved Stage 1, and `NO_VALID_DISPATCH` to `None`;
+  - no rebuild/re-solve during extraction and failed/non-optimal Stage 2 is never selected.
+- Added `tests/test_results.py` with 17 Phase 10 tests covering handoff, extraction, disabled battery, costs/energy/SOC, flags, filenames/timezone, rounding/nulls, metadata, `NO_VALID_DISPATCH`, reproducibility and no rebuild/re-solve.
+- Created `docs/phase-10-results-design.md`, `docs/phase-10-implementation-report.md` and `docs/phase-10-final-review.md`.
+- Recorded owner decision **D-25** on dataset classification: retain the four documented classifications (`synthetic`, `historical`, `forecast`, `scenario`); do not introduce or alias `real`; continue rejecting `dataset_type="real"`. No code change required.
+- Updated final review recommendation from `READY_TO_ACCEPT_WITH_OWNER_DECISION` to `READY_TO_ACCEPT` after D-25; preserved technical findings and test evidence.
+- Recorded Phase 10 acceptance under **D-26**; updated `PROJECT-ROADMAP.md`, `docs/decision-log.md`, `docs/project-inventory.md`, design/implementation/final-review documents and project status.
+
+### 2. Files Created
+
+| File | Purpose |
+|---|---|
+| `src/optimization/result_processor.py` | Accepted-solution validation, interval extraction, energy/cost/SOC/indicator calculations and summary construction |
+| `src/optimization/result_exporter.py` | CSV/JSON export, filenames/timezone, output flags, serialization rounding, overwrite protection and cleanup |
+| `tests/test_results.py` | 17 Phase 10 result-processing/export/handoff tests |
+| `docs/phase-10-results-design.md` | Approved Phase 10 design and owner-decision record |
+| `docs/phase-10-implementation-report.md` | Implementation report and test evidence |
+| `docs/phase-10-final-review.md` | Final technical review (`READY_TO_ACCEPT`) |
+
+### 3. Files Modified
+
+- `src/optimization/solver.py` — additive `AcceptedSolution` / `accepted_solution` handoff; solver acceptance policy and equations unchanged.
+- `docs/05-input-dataset-specification.md` — output flag, filename/timezone, metadata, rounding and validation-status clarification.
+- `docs/decision-log.md`, `docs/project-status.md`, `PROJECT-ROADMAP.md`, `docs/project-inventory.md` — Phase 10 status, owner decisions and closure record.
+- No synthetic datasets, configuration values, mathematical model equations or solver acceptance policy were changed. No new dependencies were added.
+
+### 4. Tests Executed
+
+Recorded from Phase 10 implementation and final technical review (documentation-only closure step did not rerun tests):
+
+```bash
+.venv/bin/python -m unittest discover -s tests -v
+.venv/bin/python -m pip check
+```
+
+Result: **97 tests executed — 97 passed, 0 failed, 0 skipped (OK)**; `pip check` clean. Existing Phase 07/08/09 tests remained passing; 17 new Phase 10 tests passed.
+
+### 5. Test Results
+
+- Tests executed: 97
+- Passed: 97
+- Failed: 0
+- Skipped: 0
+- Test evidence source: Phase 10 implementation report and final review (not rerun in the documentation-only closure step)
+- `data/output/` remained empty; tests use temporary directories
+
+### 6. Technical Decisions
+
+- Owner decision **D-25**: retain `synthetic`, `historical`, `forecast`, `scenario`; `historical` represents actual recorded historical operational data; `forecast` represents forecast data; `synthetic` represents generated synthetic data; `scenario` represents hypothetical/scenario-based data. `real` is not introduced or aliased and remains rejected.
+- Owner acceptance **D-26**: accept Phase 10 deliverables and final review `READY_TO_ACCEPT`; mark Phase 10 Completed.
+- Phase 09 MEDIUM-01 accepted-solution handoff is resolved and verified.
+- Final-review MEDIUM-01 dataset-classification item is resolved by D-25.
+- No BLOCKING or HIGH findings remain; LOW-01–LOW-04 remain non-blocking follow-ups.
+- `validation_status` remains `"not_validated"`; no Phase 11 residual/energy-balance validation is claimed.
+
+### 7. Assumptions
+
+- Synthetic/illustrative inputs only; no real building performance, savings or payback claims.
+- D-06 disabled-battery semantics, D-08 common AC bus/topology and R-07 inverter limit/tolerance remain under their existing provisional/deferred gates.
+- Generated outputs are not committed; no production CSV/JSON files were produced in Phase 10 closure.
+
+### 8. Outstanding Issues and Follow-ups
+
+- Phase 10 is **Completed and accepted** on 2026-12-26 under D-26; final review `docs/phase-10-final-review.md` is `READY_TO_ACCEPT`.
+- **LOW-01 (non-blocking):** filesystem error/cleanup robustness; wrap raw `OSError` paths in `ResultExportError` and add injected write/replace failure cleanup test.
+- **LOW-02 (non-blocking):** default-interpreter test discovery when Pyomo is absent; harden test import guard in a later approved phase.
+- **LOW-03 (non-blocking):** strengthen handoff/export invariant guards for manually constructed processed objects and document caller contract.
+- **LOW-04 (non-blocking):** expand coverage for filesystem failure cleanup, malformed processed objects, non-finite/missing model values, disabled outputs with nonexistent output directory, default `run_id` generation and exporter metadata revalidation.
+- **R-07** and **D-08** remain deferred/pending engineering validation.
+- **Phase 11 has not started**; no residual validation with τ, energy-balance verification or physical feasibility claims have been made.
+
+### 9. Human Approval Required
+
+- Phase 10 deliverables, owner decision D-25 and final review were accepted by the project owner on 2026-12-26 (D-26).
+- Explicit project owner approval is required before starting Phase 11 — Model Verification. Phase 11 remains Not Started.
+
+### 10. Recommended Next Phase
+
+**Phase 11 — Energy Balance and Model Verification** is Not Started. Proceed only after explicit project owner approval; `validation_status` must remain `"not_validated"` until that phase's approved verification is implemented.
+
+---
+
+## 13. Development Checklist
 
 ### Phase 01 — Completed Deliverables (accepted 2026-12-24)
 
@@ -980,11 +1083,24 @@ Dependency versions observed: Pyomo 6.11.0, highspy 1.16.1, numpy 1.26.4, PyYAML
 - [x] `requirements.txt` created with pinned dependencies
 - [x] Real HiGHS/highspy integration verified; tests: 80 passed, 0 failed, 0 skipped
 - [x] Project owner review and acceptance of Phase 09 deliverables (2026-12-26, D-24)
-- [ ] Project owner approval to start Phase 10 (Phase 10 remains Pending/Not Started; MEDIUM-01 prerequisite)
+- [x] Project owner approval to start Phase 10
+
+### Phase 10 — Deliverables (accepted 2026-12-26, D-26)
+
+- [x] `src/optimization/result_processor.py` created
+- [x] `src/optimization/result_exporter.py` created
+- [x] `tests/test_results.py` created
+- [x] `docs/phase-10-results-design.md` created
+- [x] `docs/phase-10-implementation-report.md` created
+- [x] `docs/phase-10-final-review.md` created and updated to `READY_TO_ACCEPT` after owner decision D-25
+- [x] Phase 09 MEDIUM-01 `accepted_solution` handoff implemented and verified
+- [x] Automated tests: 97 passed, 0 failed, 0 skipped; `pip check` clean (recorded from implementation/final review; not rerun in closure step)
+- [x] Owner decision D-25 recorded: retain four dataset classifications; reject `real`
+- [x] Project owner review and acceptance of Phase 10 deliverables (2026-12-26, D-26)
+- [ ] Project owner approval to start Phase 11 (Phase 11 remains Not Started)
 
 ### Future Phase Deliverables (pending / not started)
 
-- [ ] Phase 10 — Result processing, export and outputs (MEDIUM-01 prerequisite)
 - [ ] Phase 11 — Model verification and constraints tests
 - [ ] Phase 12 — Baseline and scenario comparison
 - [ ] Phase 13 — Sensitivity analysis

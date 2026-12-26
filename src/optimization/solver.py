@@ -106,6 +106,20 @@ class StageSolveResult:
 
 
 @dataclass(frozen=True)
+class AcceptedSolution:
+    """Reference to the actual accepted solved Pyomo model.
+
+    ``model`` is an in-memory handoff for downstream extraction only; it must
+    never be serialized directly into exported CSV/JSON data.
+    """
+
+    stage: str
+    model: Any
+    stage_result: StageSolveResult
+    outcome: RunOutcome
+
+
+@dataclass(frozen=True)
 class OptimizationSolveResult:
     """Structured Stage 1/Stage 2 workflow result for downstream phases."""
 
@@ -120,6 +134,7 @@ class OptimizationSolveResult:
     stage2_skipped_reason: str | None = None
     stage2_failure_kind: Stage2FailureKind | None = None
     stage2_failure_message: str | None = None
+    accepted_solution: AcceptedSolution | None = None
 
 
 def _exception_message(exc: BaseException) -> str:
@@ -442,6 +457,12 @@ def solve_optimization(
             two_stage_complete=False,
             valid_dispatch_available=True,
             stage2_skipped_reason="stage2_objective_tolerance_rm is not configured",
+            accepted_solution=AcceptedSolution(
+                stage="primary",
+                model=stage1_model,
+                stage_result=stage1,
+                outcome=RunOutcome.STAGE1_ONLY_STAGE2_NOT_CONFIGURED,
+            ),
         )
 
     try:
@@ -463,6 +484,12 @@ def solve_optimization(
             valid_dispatch_available=True,
             stage2_failure_kind=Stage2FailureKind.MODEL_CONSTRUCTION,
             stage2_failure_message=_exception_message(exc),
+            accepted_solution=AcceptedSolution(
+                stage="primary",
+                model=stage1_model,
+                stage_result=stage1,
+                outcome=RunOutcome.STAGE1_FALLBACK,
+            ),
         )
 
     tolerance_config, tolerance_options = _solver_tolerance_configuration(config)
@@ -488,6 +515,12 @@ def solve_optimization(
             complete=True,
             two_stage_complete=True,
             valid_dispatch_available=True,
+            accepted_solution=AcceptedSolution(
+                stage="curtailment",
+                model=stage2_model,
+                stage_result=stage2,
+                outcome=RunOutcome.OPTIMAL_TWO_STAGE,
+            ),
         )
 
     failure_kind = _stage2_failure_kind(stage2)
@@ -506,4 +539,10 @@ def solve_optimization(
         valid_dispatch_available=True,
         stage2_failure_kind=failure_kind,
         stage2_failure_message=failure_message,
+        accepted_solution=AcceptedSolution(
+            stage="primary",
+            model=stage1_model,
+            stage_result=stage1,
+            outcome=RunOutcome.STAGE1_FALLBACK,
+        ),
     )
